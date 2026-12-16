@@ -1,4 +1,4 @@
-# SLAMTEC Aurora Python SDK API Reference
+# SLAMTEC Aurora Python SDK 2.2.0 API Reference
 
 This is the automatically generated API reference for the SLAMTEC Aurora Python SDK.
 
@@ -11,20 +11,18 @@ This is the automatically generated API reference for the SLAMTEC Aurora Python 
 - **[floor_detector](floor_detector.md)** - Floor Detector module for Aurora SDK.
 - **[lidar_2d_map_builder](lidar_2d_map_builder.md)** - Aurora SDK LIDAR2DMapBuilder component.
 - **[map_manager](map_manager.md)** - Aurora SDK MapManager component.
-- **[transform_manager](transform_manager.md)** - Transform manager for Aurora SDK 2.1.1.
-- **[camera_mask](camera_mask.md)** - Camera mask management for Aurora SDK 2.1.1.
-- **[dashcam_recorder](dashcam_recorder.md)** - Dashcam recorder management for Aurora SDK 2.1.1.
+- **[transform_manager](transform_manager.md)** - Transform manager for Aurora SDK.
+- **[camera_mask](camera_mask.md)** - Camera mask management for Aurora SDK.
+- **[dashcam_recorder](dashcam_recorder.md)** - Dashcam recorder management for Aurora SDK.
 - **[data_recorder](data_recorder.md)** - Aurora SDK DataRecorder component.
 - **[listener](listener.md)** - Aurora SDK listener bridge.
-- **[persistent_config](persistent_config.md)** - Persistent configuration management for Aurora SDK 2.1.1.
-- **[timesync](timesync.md)** - Standalone time synchronization client for Aurora SDK 2.1.1.
+- **[persistence_map](persistence_map.md)** - Manage maps stored on the device.
+- **[persistent_config](persistent_config.md)** - Persistent configuration management for Aurora SDK.
+- **[poi](poi.md)** - Points of interest in the active map.
+- **[timesync](timesync.md)** - Standalone time synchronization client for Aurora SDK.
 - **[data_types](data_types.md)** - Data types and structures for Aurora SDK Python bindings.
 - **[exceptions](exceptions.md)** - Exception classes for Aurora SDK Python bindings.
 - **[utils](utils.md)** - Aurora SDK Utility Functions
-
-This module contains helper functions and utilities for common operations
-with the Aurora SDK, such as map synchronization checking, data processing,
-status monitoring, and semantic segmentation utilities.
 - **[c_bindings](c_bindings.md)** - Low-level C bindings for Aurora SDK using ctypes.
 
 ## Quick Start
@@ -58,12 +56,14 @@ The Aurora Python SDK follows a component-based architecture:
 - **FloorDetector**: Floor Detector module for Aurora SDK.
 - **LIDAR2DMapBuilder**: Aurora SDK LIDAR2DMapBuilder component.
 - **MapManager**: Aurora SDK MapManager component.
-- **TransformManager**: Transform manager for Aurora SDK 2.1.1.
-- **CameraMask**: Camera mask management for Aurora SDK 2.1.1.
-- **DashcamRecorder**: Dashcam recorder management for Aurora SDK 2.1.1.
+- **TransformManager**: Transform manager for Aurora SDK.
+- **CameraMask**: Camera mask management for Aurora SDK.
+- **DashcamRecorder**: Dashcam recorder management for Aurora SDK.
 - **DataRecorder**: Aurora SDK DataRecorder component.
 - **Listener**: Aurora SDK listener bridge.
-- **PersistentConfig**: Persistent configuration management for Aurora SDK 2.1.1.
-- **Timesync**: Standalone time synchronization client for Aurora SDK 2.1.1.
+- **PersistenceMap**: Manage maps stored on the device.
+- **PersistentConfig**: Persistent configuration management for Aurora SDK.
+- **POI**: Points of interest in the active map.
+- **Timesync**: Standalone time synchronization client for Aurora SDK.
 
 *Documentation generated automatically from source code*

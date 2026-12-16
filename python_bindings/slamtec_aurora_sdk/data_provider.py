@@ -15,6 +15,9 @@ Handles data retrieval operations including pose, images, tracking data, and sen
 """
 
 import time
+import ctypes
+
+from . import _native, data_types as dt
 from .c_bindings import get_c_bindings
 from .data_types import (
     DeviceBasicInfoWrapper,
@@ -729,4 +732,109 @@ class DataProvider:
                 raise DataNotReadyError("Historical pose data not ready")
             else:
                 raise AuroraSDKError(f"Failed to peek history pose: {e}")
-    
+
+    def _native_provider(self):
+        self._ensure_c_bindings()
+        return self._c_bindings.lib, _native.session(self._controller)
+
+    def get_stereo_depth_calibration(self):
+        """Return rectified disparity dimensions, max disparity and row-major R1/P1/Q matrices."""
+        lib, handle = self._native_provider()
+        out = dt.StereoDepthCalibration()
+        _native.check(lib.slamtec_aurora_sdk_dataprovider_get_stereo_depth_calibration(
+            handle, ctypes.byref(out)), "get_stereo_depth_calibration")
+        return out
+
+    def set_pose_update_policy(self, policy):
+        """Select POSE_UPDATE_POLICY_ALWAYS or POSE_UPDATE_POLICY_ON_TRACK_ONLY for this SDK."""
+        if policy not in (dt.POSE_UPDATE_POLICY_ALWAYS, dt.POSE_UPDATE_POLICY_ON_TRACK_ONLY):
+            raise ValueError("Unknown pose update policy")
+        lib, handle = self._native_provider()
+        _native.check(lib.slamtec_aurora_sdk_dataprovider_set_pose_update_policy(
+            handle, policy), "set_pose_update_policy")
+        return True
+
+    def get_pose_update_policy(self):
+        """Read this SDK session's pose update policy."""
+        lib, handle = self._native_provider()
+        value = ctypes.c_uint32()
+        _native.check(lib.slamtec_aurora_sdk_dataprovider_get_pose_update_policy(
+            handle, ctypes.byref(value)), "get_pose_update_policy")
+        return value.value
+
+    def get_camera_fullres_image(self, timestamp_ns=0, allow_nearest_frame=True):
+        """Return a pair of full-resolution ImageFrame objects after subscribing.
+
+        A zero timestamp requests the latest pair. A missing eye returns None.
+        Raises DataNotReadyError when the SDK has no matching frame.
+        """
+        lib, handle = self._native_provider()
+        stamp = _native.integer(timestamp_ns, "timestamp_ns")
+        desc = dt.StereoImagePairDesc()
+
+        def fetch(buffers):
+            pair = dt.StereoImagePairBuffer()
+            if buffers:
+                for side, buf in zip(("left", "right"), buffers):
+                    if buf is not None:
+                        setattr(pair, "imgdata_" + side, ctypes.addressof(buf))
+                        setattr(pair, "imgdata_" + side + "_size", len(buf))
+            code = lib.slamtec_aurora_sdk_dataprovider_peek_camera_fullres_image(
+                handle, stamp, ctypes.byref(desc), ctypes.byref(pair), int(bool(allow_nearest_frame)))
+            return code, (desc.left_image_desc.data_size, desc.right_image_desc.data_size)
+
+        images = _native.read_buffers(fetch, "peek_camera_fullres_image")
+        result = []
+        for info, data in zip((desc.left_image_desc, desc.right_image_desc), images):
+            frame = ImageFrame.from_c_desc(info, data) if data else None
+            if frame is not None:
+                frame.timestamp_ns = desc.timestamp_ns
+            result.append(frame)
+        return tuple(result)
+
+    def get_highres_transform(self):
+        """Return the calibrated preview-to-full-resolution scale, offsets and dimensions."""
+        lib, handle = self._native_provider()
+        info = dt.HighResTransform()
+        _native.check(lib.slamtec_aurora_sdk_dataprovider_get_highres_transform(
+            handle, ctypes.byref(info)), "get_highres_transform")
+        return info
+
+    def transform_keypoints_to_fullres(self, keypoints, fullres_width, fullres_height):
+        """Map a sequence of preview Keypoint objects to the full image, preserving flags."""
+        lib, handle = self._native_provider()
+        points = list(keypoints)
+        if not points:
+            return []
+        array = dt.Keypoint * len(points)
+        source, dest = array(*points), array()
+        _native.check(lib.slamtec_aurora_sdk_dataprovider_transform_keypoints_to_fullres(
+            handle, source, dest, len(source), _native.integer(fullres_width, "width", 1, 2**31-1),
+            _native.integer(fullres_height, "height", 1, 2**31-1)), "transform_keypoints_to_fullres")
+        return list(dest)
+
+    def scale_fullres_image_to_standard(self, image):
+        """Crop and resize an 8-bit full-resolution ImageFrame using the device transform."""
+        lib, handle = self._native_provider()
+        channels = {0: 1, 1: 3, 2: 4}.get(image.pixel_format)
+        if not channels or image.data is None:
+            raise ValueError("Expected an 8-bit mono, color or RGBA image")
+        width = _native.integer(image.width, "width", 1, 2**31-1)
+        height = _native.integer(image.height, "height", 1, 2**31-1)
+        stride = _native.integer(image.stride or width*channels, "stride", width*channels, 2**32-1)
+        data = memoryview(image.data).tobytes()
+        if len(data) < (height-1)*stride + width*channels or len(data) >= 2**32:
+            raise ValueError("Invalid image buffer length")
+        src = dt.ImageDesc(width, height, stride, image.pixel_format, len(data))
+        dst = dt.ImageDesc()
+
+        def fetch(buffers):
+            target = buffers[0] if buffers else None
+            code = lib.slamtec_aurora_sdk_dataprovider_scale_fullres_image_to_standard(
+                handle, ctypes.byref(src), data, ctypes.byref(dst), target, len(target) if target else 0)
+            return code, (dst.data_size,)
+
+        raw, = _native.read_buffers(fetch, "scale_fullres_image_to_standard")
+        frame = ImageFrame.from_c_desc(dst, raw)
+        frame.timestamp_ns = image.timestamp_ns
+        return frame

@@ -4,6 +4,60 @@
 
 This is a Python implementation of the SLAMTEC Aurora Remote SDK which is based on the Aurora SDK for C++. It provides comprehensive Python bindings for Aurora's 3D SLAM device including pose tracking, camera preview, LiDAR scanning, semantic segmentation, and advanced mapping capabilities.
 
+## Python SDK 2.2.0
+
+Use the [C++ SDK 2.2.0-rtm snapshot](https://github.com/Slamtec/aurora_remote_sdk_demo/tree/ff2f91e0b4ec73af2a23025159b93a88b48977b3/aurora_remote_public). Run `git submodule update --init --recursive` after upgrading a checkout. A source archive that includes `cpp_sdk/aurora_remote_public` is ready to use. Install only the wheel matching the Python host OS and architecture. Tracking and depth configuration layouts changed, so replace any 2.1.1 native binaries.
+
+`slamtec_aurora_sdk.__version__` reports the Python version. `sdk.get_version_info()["version_string"]` reports the native build unchanged. The Windows x64 and Linux x86_64 libraries in this release report `2.2.0-rc7`. Read the device firmware separately with `sdk.get_device_info().firmware_version`.
+
+### Run individual examples
+
+Run one command from the repository root. Omit `--device` to discover a device automatically.
+
+| Feature | Source | Command |
+|---|---|---|
+| Python, native library and firmware versions | [sdk_version.py](examples/sdk_version.py) | `python examples/sdk_version.py --device 192.168.11.1` |
+| Tracking, current map ID and pose recovery | [tracking_status.py](examples/tracking_status.py) | `python examples/tracking_status.py --device 192.168.11.1` |
+| Storage, available space and saved maps | [persistence_map.py](examples/persistence_map.py) | `python examples/persistence_map.py --device 192.168.11.1` |
+| Points of interest (POIs) in the active map | [poi_list.py](examples/poi_list.py) | `python examples/poi_list.py --device 192.168.11.1` |
+| Depth and matching confidence images | [depth_confidence.py](examples/depth_confidence.py) | `python examples/depth_confidence.py --device 192.168.11.1` |
+| Semantic segmentation and matching bounding boxes | [semantic_bounding_boxes.py](examples/semantic_bounding_boxes.py) | `python examples/semantic_bounding_boxes.py --device 192.168.11.1` |
+
+Each imaging example subscribes only to the streams it needs and removes only subscriptions it added. Use `--timeout 10` to change the default five-second wait.
+
+To read tracking status on its own, use the following calls.
+
+```python
+from slamtec_aurora_sdk import AuroraSDK
+
+with AuroraSDK() as sdk:
+    sdk.connect(connection_string="192.168.11.1")
+    status = sdk.controller.get_tracking_status()
+    print(status.working_state, status.current_map_id, status.pose_recovery_status)
+```
+
+### Tracking and localization
+
+- [Controller](docs/controller.md) exposes `get_tracking_status()`. Check `working_state`, `current_map_id` and `pose_recovery_status` after a request. Each `TrackingFrame` also carries the first two fields, including in listener callbacks.
+- [DataProvider](docs/data_provider.md) exposes `get_pose_update_policy()` and `set_pose_update_policy()`. Select `POSE_UPDATE_POLICY_ALWAYS` for continuous updates or `POSE_UPDATE_POLICY_ON_TRACK_ONLY` to update only during valid tracking.
+- Pause with `request_freeze_localization()`. By default `resume_localization()` resumes at the last pose. `RESUME_RECOVERY_RELOCALIZE` uses an optional pose to center the initial search. `require_force_pose(pose)`, `resume_localization_with_pose(pose)` and `RESUME_RECOVERY_FORCE_POSE` assert a known pose. Check recovery and tracking status after the request is accepted.
+- Pass a `PoseSE3` or `((x, y, z), (qx, qy, qz, qw))`. Use the base pose in world coordinates (Twb), meters and a unit quaternion. Unpack `position, rotation, timestamp_ns = sdk.get_current_pose(use_se3=True)` and pass `(position, rotation)`. A resume pose must be expressed in the destination map.
+
+### Depth, segmentation and full-resolution images
+
+- Enable each stream with `sdk.controller.set_enhanced_imaging_subscription(kind, True)` and disable your subscriptions on exit. Subscribe separately to `ENHANCED_IMAGE_TYPE_DEPTH` and `ENHANCED_IMAGE_TYPE_DEPTH_CONFIDENCE`. Read `support_precision_mode`, `support_confidence_map` and `confidence_threshold` via [EnhancedImaging](docs/enhanced_imaging.md) and `get_depth_camera_config()`.
+- `peek_depth_camera_frame_with_confidence()` returns a matched `(depth, confidence)` pair. It can return `(None, None)` before the first frame or `(depth, None)` without confidence. Use `depth.to_numpy_depth_map()` and `confidence.to_numpy_image("gray")`. Pass `DEPTHCAM_FRAME_TYPE_POINT3D` for XYZ. `sdk.data_provider.get_stereo_depth_calibration()` returns disparity dimensions and row-major R1, P1 and Q matrices.
+- Query `is_depth_camera_precision_mode_enabled()`, `is_depth_camera_confidence_map_supported()` and `get_depth_camera_confidence_threshold()`. Controller methods `set_stereo_depth_precision_mode()` and `set_stereo_depth_confidence_threshold()` change device settings. Valid thresholds range from 0 to 255.
+- Subscribe to `ENHANCED_IMAGE_TYPE_SEMANTIC_SEGMENTATION` and check `is_semantic_segmentation_bounding_box_supported()` for the current model. `peek_semantic_segmentation_frame_with_bounding_boxes()` returns `(mask, boxes)` or `(None, [])` before data arrives. A valid mask may have zero boxes. Each box carries `class_id`, `confidence` and `x1, y1, x2, y2`.
+- When `info.isSupportHighResolutionCamera()` is true, use Controller's `set_fullres_image_subscription(True)` and disable it after use. DataProvider's `get_camera_fullres_image()` returns left and right frames or raises `DataNotReadyError` before a match. Use `get_highres_transform()`, `transform_keypoints_to_fullres()` and `scale_fullres_image_to_standard()` for calibrated conversion.
+
+### Maps and points of interest
+
+- [PersistenceMapManager](docs/persistence_map.md) manages files on the device. Call `get_map_list()` to list saved maps. Check `success` and `message` after `save_map`, `load_map`, `rename_map` or `delete_map`. Use `get_status()` to track `operation_state`, `last_op_progress` and `last_op_result`. Loading changes the active map and deleting removes a stored file. `set_auto_load` selects a startup file. `set_auto_load_options(poi_name=...)` or `set_auto_load_options(pose=...)` sets a starting location. Omit both to clear that location.
+- [MapManager](docs/map_manager.md) transfers host files. `upload_map` and `start_upload_session` accept keyword-only `pause_during_load` and `resume_pose`. Defaults preserve existing behavior. Supported devices can pause localization during loading and resume automatically afterwards. Older firmware may ignore these options.
+- [POIManager](docs/poi.md) addresses POIs by positive integer ID or name (up to 63 UTF-8 bytes). `get` and `get_list` read the device unless `use_cache=True`. `add`, `update`, `remove` and `clear` modify the active map. Creating a POI requires an anchor keyframe. Check `POIError.status` on a single-item failure and `flags & POI_FLAG_POSE_STALE` before using a pose.
+- `get_multi([1, "dock"])` returns ordered pairs of `POIInfo` (or `None`) and `POIItemResult`. For `update_multi([{"target": 1, "property": 2}])` and `remove_multi([1, 2])` check each result's `status` for partial failure. `register_update_monitor(callback, target=None)` returns a monitor ID. Queue work in `callback(event, poi)` on the SDK thread and return promptly. Use `refresh_cache()` to request initial data and `unregister_update_monitor(id)` to stop.
+
 ## Features
 
 ### Core Capabilities
@@ -83,16 +137,16 @@ python tools/build_package.py --all-platforms --clean
 
 # Install the appropriate wheel for your platform
 # Linux x86_64:
-pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.2.0-py3-none-any.whl
 
 # Linux ARM64:
-pip install wheels/slamtec_aurora_python_sdk_linux_aarch64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_linux_aarch64-2.2.0-py3-none-any.whl
 
 # macOS ARM64 (Apple Silicon):
-pip install wheels/slamtec_aurora_python_sdk_macos_arm64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_macos_arm64-2.2.0-py3-none-any.whl
 
 # Windows x64:
-pip install wheels/slamtec_aurora_python_sdk_win64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_win64-2.2.0-py3-none-any.whl
 ```
 
 **Sample Commands:**
@@ -129,7 +183,7 @@ python examples/device_info_monitor.py --device 192.168.11.1
 **Sample Commands:**
 ```bash
 # Development workflow
-cd Aurora-Remote-Python-SDK
+cd py_aurora_remote
 
 # Run any example (fallback to source automatically)
 python examples/lidar_scan_plot.py 192.168.11.1
@@ -156,7 +210,7 @@ python tools/build_package.py --platforms linux_x86_64 linux_aarch64 macos_arm64
 ls -la wheels/
 
 # Install your custom-built wheel
-pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.2.0-py3-none-any.whl
 ```
 
 **Sample Commands:**
@@ -207,7 +261,7 @@ Warning: Aurora SDK package not found, using source code from parent directory
 usage: simple_pose.py [-h] [connection_string]
 ```
 
-## Recent Improvements (SDK 2.1.1)
+## Earlier improvements in SDK 2.1.1
 
 ### New in SDK 2.1.1
 - **Standalone TimeSyncClient**: Sync Aurora timestamps to client steady-clock or wall-clock domains without attaching extra state to `AuroraSDK`
@@ -1004,7 +1058,7 @@ finally:
 ## Folder Structure
 
 ```bash
-Aurora-Remote-Python-SDK/
+py_aurora_remote/
 ├── cpp_sdk/                    # C++ SDK and demos
 │   ├── aurora_remote_public/   # C++ SDK library and headers
 │   └── demo/                   # C++ demo applications

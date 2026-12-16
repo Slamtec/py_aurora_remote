@@ -1,6 +1,6 @@
 # camera_mask
 
-Camera mask management for Aurora SDK 2.1.1.
+Camera mask management for Aurora SDK.
 
 ## Import
 
@@ -16,24 +16,24 @@ Manage static camera masks on the device.
 
 #### Methods
 
-**close**(self)
+`close(self)`
 
-**is_static_mask_enabled**(self, timeout_ms)
+`is_static_mask_enabled(self, timeout_ms=5000)`
 
-**set_static_mask_enable**(self, enable, timeout_ms)
+`set_static_mask_enable(self, enable, timeout_ms=5000)`
 
-**get_static_camera_mask_image_id_list**(self, timeout_ms)
+`get_static_camera_mask_image_id_list(self, timeout_ms=5000)`
 
-**get_static_camera_mask_image**(self, camera_index, timeout_ms)
+`get_static_camera_mask_image(self, camera_index, timeout_ms=5000)`
 
-**set_static_camera_mask_image**(self, camera_index, image, timeout_ms)
+`set_static_camera_mask_image(self, camera_index, image, timeout_ms=5000)`
 
-**remove_static_camera_mask_image**(self, camera_index, timeout_ms)
+`remove_static_camera_mask_image(self, camera_index, timeout_ms=5000)`
 
-**refresh**(self, timeout_ms)
+`refresh(self, timeout_ms=5000)`
 
 #### Special Methods
 
-**__init__**(self, controller, c_bindings)
+`__init__(self, controller, c_bindings=None)`
 
-**__del__**(self)
+`__del__(self)`

@@ -45,7 +45,7 @@ Typical usage:
 
 #### Methods
 
-**start_recording**(self, recorder_type, target_folder)
+`start_recording(self, recorder_type, target_folder)`
 
 Start recording sensor data to specified folder.
 
@@ -70,7 +70,7 @@ Example:
     sdk.data_recorder.start_recording(DATARECORDER_TYPE_COLMAP_DATASET,
                                      "/data/recording_001")
 
-**stop_recording**(self, recorder_type)
+`stop_recording(self, recorder_type)`
 
 Stop an active recording session.
 
@@ -84,7 +84,7 @@ Raises:
 Example:
     sdk.data_recorder.stop_recording(DATARECORDER_TYPE_COLMAP_DATASET)
 
-**is_recording**(self, recorder_type)
+`is_recording(self, recorder_type)`
 
 Check if recorder is currently active.
 
@@ -101,7 +101,7 @@ Example:
     if sdk.data_recorder.is_recording(DATARECORDER_TYPE_COLMAP_DATASET):
         print("Recording in progress...")
 
-**set_option_string**(self, recorder_type, key, value)
+`set_option_string(self, recorder_type, key, value)`
 
 Set a string option for recorder configuration.
 
@@ -122,7 +122,7 @@ Example:
     sdk.data_recorder.set_option_string(DATARECORDER_TYPE_COLMAP_DATASET,
                                        "image_quality", "raw")
 
-**set_option_int**(self, recorder_type, key, value)
+`set_option_int(self, recorder_type, key, value)`
 
 Set an integer option for recorder configuration.
 
@@ -139,7 +139,7 @@ Example:
     sdk.data_recorder.set_option_int(DATARECORDER_TYPE_RAW_DATASET,
                                    "frame_skip", 2)
 
-**set_option_float**(self, recorder_type, key, value)
+`set_option_float(self, recorder_type, key, value)`
 
 Set a float option for recorder configuration.
 
@@ -156,7 +156,7 @@ Example:
     sdk.data_recorder.set_option_float(DATARECORDER_TYPE_RAW_DATASET,
                                       "target_fps", 30.0)
 
-**set_option_bool**(self, recorder_type, key, value)
+`set_option_bool(self, recorder_type, key, value)`
 
 Set a boolean option for recorder configuration.
 
@@ -182,7 +182,7 @@ Example:
     sdk.data_recorder.set_option_bool(DATARECORDER_TYPE_COLMAP_DATASET,
                                      "undistort", True)
 
-**reset_options**(self, recorder_type)
+`reset_options(self, recorder_type)`
 
 Reset all recorder options to defaults.
 
@@ -196,7 +196,7 @@ Raises:
 Example:
     sdk.data_recorder.reset_options(DATARECORDER_TYPE_COLMAP_DATASET)
 
-**query_status_int**(self, recorder_type, key, use_cached)
+`query_status_int(self, recorder_type, key, use_cached=False)`
 
 Query an integer status value from recorder.
 
@@ -221,7 +221,7 @@ Example:
         DATARECORDER_TYPE_COLMAP_DATASET, "kf_count")
     print(f"Recorded {kf_count} keyframes")
 
-**query_status_float**(self, recorder_type, key, use_cached)
+`query_status_float(self, recorder_type, key, use_cached=False)`
 
 Query a float status value from recorder.
 
@@ -244,7 +244,7 @@ Example:
 
 #### Special Methods
 
-**__init__**(self, controller, c_bindings)
+`__init__(self, controller, c_bindings=None)`
 
 Initialize DataRecorder component.
 

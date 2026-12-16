@@ -1,6 +1,6 @@
 # transform_manager
 
-Transform manager for Aurora SDK 2.1.1.
+Transform manager for Aurora SDK.
 
 ## Import
 
@@ -16,28 +16,22 @@ Manage configurable device transforms.
 
 #### Methods
 
-**close**(self)
+`close(self)`
 
-**get_all_transform_names**(self, timeout_ms)
+`get_all_transform_names(self, timeout_ms=5000)`
 
-**get_transform**(self, name, timeout_ms)
+`get_transform(self, name, timeout_ms=5000)`
 
-**set_transform**(self, name, pose, timeout_ms)
+`set_transform(self, name, pose, timeout_ms=5000)`
 
-**reset_transform**(self, name, timeout_ms)
+`reset_transform(self, name, timeout_ms=5000)`
 
-**has_transform**(self, name, timeout_ms)
+`has_transform(self, name, timeout_ms=5000)`
 
-**refresh**(self, timeout_ms)
+`refresh(self, timeout_ms=5000)`
 
 #### Special Methods
 
-**__init__**(self, controller, c_bindings)
+`__init__(self, controller, c_bindings=None)`
 
-**__del__**(self)
-
-## Functions
-
-**_as_bytes**(value)
-
-**_coerce_pose_se3**(pose)
+`__del__(self)`

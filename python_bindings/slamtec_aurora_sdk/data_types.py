@@ -205,7 +205,9 @@ class TrackingInfo(ctypes.Structure):
         ("tracking_status", ctypes.c_uint32),
         ("pose", PoseSE3),
         ("keypoints_left_count", ctypes.c_uint32),
-        ("keypoints_right_count", ctypes.c_uint32)
+        ("keypoints_right_count", ctypes.c_uint32),
+        ("working_state", ctypes.c_uint32),
+        ("current_map_id", ctypes.c_uint32),
     ]
 
 
@@ -531,14 +533,14 @@ DEVICE_RELOCALIZATION_STATUS_FAILED = 3
 # Feature Bitmap Constants (SDK 2.0)
 # Hardware Feature Bits
 SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_LIDAR = (1 << 0)
-SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_IMU = (1 << 1)
+SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_IMU = (1 << 4)
 SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_STEREO_CAMERA = (1 << 2)
 
 # Sensing Feature Bits  
 SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_VSLAM = (1 << 0)
 SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_COMAP = (1 << 1)
-SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_STEREO_DENSE_DISPARITY = (1 << 2)
-SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_SEMANTIC_SEGMENTATION = (1 << 3)
+SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_STEREO_DENSE_DISPARITY = (1 << 16)
+SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_SEMANTIC_SEGMENTATION = (1 << 17)
 
 # Software Feature Bits
 SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_CAMERA_PREVIEW_STREAM = (1 << 0)
@@ -900,10 +902,7 @@ class DeviceBasicInfoWrapper:
     
     def isSupportCoMap(self):
         """
-        Check if CoMap (2D LIDAR mapping) is supported.
-        
-        Returns:
-            bool: True if CoMap is supported, False otherwise
+        Legacy flag. In SDK 2.2 this bit describes sparse VSLAM mapping only.
         """
         return bool(self.sensing_feature_bitmaps & SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_COMAP)
     
@@ -927,12 +926,10 @@ class DeviceBasicInfoWrapper:
     
     def isSupportStereoCamera(self):
         """
-        Check if stereo camera is supported.
-        
-        Returns:
-            bool: True if stereo camera is supported, False otherwise
+        Legacy camera bit, also accepting devices advertising stereo depth.
         """
-        return bool(self.hwfeature_bitmaps & SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_STEREO_CAMERA)
+        return self.isSupportDepthCamera() or bool(
+            self.hwfeature_bitmaps & SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_STEREO_CAMERA)
     
     def isSupportEnhancedImaging(self):
         """
@@ -941,10 +938,22 @@ class DeviceBasicInfoWrapper:
         Returns:
             bool: True if enhanced imaging is supported, False otherwise
         """
-        return bool(self.swfeature_bitmaps & SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_ENHANCED_IMAGING)
+        return self.isSupportDepthCamera() or self.isSupportSemanticSegmentation()
 
 
-# Legacy DeviceInfo class for backward compatibility
+    def isSupportPersistenceMap(self):
+        """Whether device-side map storage is advertised."""
+        return bool(self.swfeature_bitmaps & SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_PERSISTENCE_MAP)
+
+    def isSupportDashCam(self):
+        """Whether on-device recording is advertised."""
+        return bool(self.swfeature_bitmaps & SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_DASHCAM)
+
+    def isSupportHighResolutionCamera(self):
+        """Whether the camera supports the full-resolution stream."""
+        return bool(self.hwfeature_bitmaps & SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_CAMERA_HIGH_RESOLUTION)
+
+
 class DeviceInfo:
     """Legacy device info wrapper for backward compatibility."""
     
@@ -1285,11 +1294,12 @@ class ImageFrame:
 
 
 class TrackingFrame:
-    """Python wrapper for tracking frame data."""
+    """One tracking sample, including working_state and current_map_id at timestamp_ns."""
     
     def __init__(self, left_image = None, right_image = None, 
                  left_keypoints = None, right_keypoints = None,
-                 pose = None, timestamp_ns = 0, tracking_status = 0):
+                 pose = None, timestamp_ns = 0, tracking_status = 0,
+                 working_state=0, current_map_id=0):
         self.left_image = left_image
         self.right_image = right_image
         self.left_keypoints = left_keypoints or []
@@ -1297,6 +1307,8 @@ class TrackingFrame:
         self.pose = pose
         self.timestamp_ns = timestamp_ns
         self.tracking_status = tracking_status
+        self.working_state = working_state
+        self.current_map_id = current_map_id
     
     @classmethod
     def from_c_struct(cls, tracking_info, left_keypoints=None, right_keypoints=None, 
@@ -1331,7 +1343,9 @@ class TrackingFrame:
             right_keypoints=right_keypoints or [],
             pose=(pose_position, pose_rotation),
             timestamp_ns=tracking_info.timestamp_ns,
-            tracking_status=tracking_info.tracking_status
+            tracking_status=tracking_info.tracking_status,
+            working_state=tracking_info.working_state,
+            current_map_id=tracking_info.current_map_id,
         )
     
     def draw_keypoints_on_image(self, opencv_image, image_side='left', color=(0, 255, 0), radius=3):
@@ -1856,7 +1870,10 @@ class DepthcamConfigInfo(ctypes.Structure):
         ("frame_skip", ctypes.c_int),
         ("image_width", ctypes.c_int),
         ("image_height", ctypes.c_int),
-        ("binded_cam_id", ctypes.c_int)
+        ("binded_cam_id", ctypes.c_int),
+        ("support_precision_mode", ctypes.c_int),
+        ("support_confidence_map", ctypes.c_int),
+        ("confidence_threshold", ctypes.c_int),
     ]
 
 class IMUInfo(ctypes.Structure):
@@ -1869,6 +1886,283 @@ class IMUInfo(ctypes.Structure):
         ("cov_random_walk", ctypes.c_double * 6)   # Covariance of random walk (gyro to accel)
     ]
 
+# Public SDK 2.2 constants
+PERSISTENCE_MAP_STATE_UNKNOWN = 0
+PERSISTENCE_MAP_STATE_INITIALIZING = 1
+PERSISTENCE_MAP_STATE_READY = 2
+PERSISTENCE_MAP_STATE_BUSY = 3
+PERSISTENCE_MAP_STATE_ERROR_STORAGE = 4
+PERSISTENCE_MAP_STATE_ERROR_IO = 5
+PERSISTENCE_MAP_STATE_ERROR_INIT = 6
+PERSISTENCE_MAP_OP_IDLE = 0
+PERSISTENCE_MAP_OP_SAVING = 1
+PERSISTENCE_MAP_OP_LOADING = 2
+PERSISTENCE_MAP_OP_DELETING = 3
+PERSISTENCE_MAP_OP_RENAMING = 4
+PERSISTENCE_MAP_RESULT_NONE = 0
+PERSISTENCE_MAP_RESULT_SUCCESS = 1
+PERSISTENCE_MAP_RESULT_FAILED = 2
+PERSISTENCE_MAP_RESULT_ABORTED = 3
+MAP_AUTO_LOAD_POSE_MODE_NONE = 0
+MAP_AUTO_LOAD_POSE_MODE_POI = 1
+MAP_AUTO_LOAD_POSE_MODE_POSE = 2
+RESUME_RECOVERY_LAST_POSE = 0
+RESUME_RECOVERY_FORCE_POSE = 1
+RESUME_RECOVERY_RELOCALIZE = 2
+RESUME_OPTION_NONE = 0
+RESUME_OPTION_HAS_POSE = (0x1 << 0)
+MAPSTORAGE_SESSION_OPTION_NONE = 0
+MAPSTORAGE_SESSION_OPTION_PAUSE_DURING_LOADING = (0x1 << 0)
+MAPSTORAGE_SESSION_OPTION_HAS_RESUME_POSE = (0x1 << 1)
+MAPPING_FLAG_NONE = 0
+MAPPING_FLAG_LOC_MODE = (0x1 << 0)
+MAPPING_FLAG_LC_DISABLED = (0x1 << 2)
+MAPPING_FLAG_GBA_RUNNING = (0x1 << 3)
+MAPPING_FLAG_LOCALIZATION_FROZEN = (0x1 << 5)
+MAPPING_FLAG_LOCALIZATION_RESUMING = (0x1 << 6)
+MAPPING_FLAG_LOCALIZATION_FREEZING = (0x1 << 7)
+MAPPING_FLAG_LOSTED = (0x1 << 16)
+MAPPING_FLAG_STORAGE_IN_PROGRESS = (0x1 << 17)
+POSE_RECOVERY_STATUS_NONE = 0
+POSE_RECOVERY_STATUS_IN_PROGRESS = 1
+POSE_RECOVERY_STATUS_SUCCEED = 2
+POSE_RECOVERY_STATUS_FAILED = 3
+POSE_UPDATE_POLICY_ALWAYS = 0
+POSE_UPDATE_POLICY_ON_TRACK_ONLY = 1
+WORKING_STATE_TRACKING_LOST = 0
+WORKING_STATE_ON_TRACK = 1
+WORKING_STATE_RECOVERING = 2
+WORKING_STATE_TRACKING_PAUSED = 3
+POI_FLAG_NONE = 0
+POI_FLAG_POSE_STALE = (0x1 << 0)
+POI_FIELD_NAME = (0x1 << 0)
+POI_FIELD_POSE = (0x1 << 1)
+POI_FIELD_PROPERTY = (0x1 << 2)
+POI_STATUS_OK = 0
+POI_STATUS_NOT_FOUND = 1
+POI_STATUS_NAME_ALREADY_EXISTS = 2
+POI_STATUS_NO_ANCHOR_KEYFRAME = 3
+POI_STATUS_MAP_SAVING = 4
+POI_STATUS_INVALID_REQUEST = 5
+POI_STATUS_NOT_READY = 6
+POI_STATUS_INTERNAL_ERROR = 7
+POI_STATUS_POSE_UNAVAILABLE = 8
+POI_STATUS_TIMEOUT = 9
+POI_STATUS_NOT_CONNECTED = 10
+POI_STATUS_NOT_SUPPORTED = 11
+POI_STATUS_FAILED = 12
+POI_MONITOR_EVENT_UPDATED = 0
+POI_MONITOR_EVENT_REMOVED = 1
+POI_NAME_MAX_LEN = 64
+ENHANCED_IMAGE_TYPE_DEPTH_CONFIDENCE = 3
+ERRORCODE_NOT_FOUND = -9
+ERRORCODE_ALREADY_EXIST = -10
+DEVICE_STATUS_TRACKING_ON_TRACKED_MAP = 17
+DEVICE_STATUS_MAPPING_MODE_ENTERED = 18
+DEVICE_STATUS_LOCALIZATION_MODE_ENTERED = 19
+DEVICE_STATUS_POI_UPDATED = 20
+DEVICE_STATUS_CONFIGURATION_OPTIMIZED = 21
+SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_CAMERA_HIGH_RESOLUTION = 1 << 18
+SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_CAMERA_COLOR_MODE = 1 << 17
+SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_PERSISTENCE_MAP = 1 << 19
+SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_DASHCAM = 1 << 20
 
 
+class PersistenceMapFileInfo(ctypes.Structure):
+    """Native slamtec_aurora_sdk_persistence_map_file_info_t."""
+    _fields_ = [
+        ("filename", ctypes.c_char * 256),
+        ("size_bytes", ctypes.c_uint64),
+        ("modified_time", ctypes.c_int64),
+    ]
 
+
+class PersistenceMapOpResponse(ctypes.Structure):
+    """Native slamtec_aurora_sdk_persistence_map_op_response_t."""
+    _fields_ = [
+        ("success", ctypes.c_int),
+        ("message", ctypes.c_char * 256),
+        ("filename", ctypes.c_char * 256),
+    ]
+
+
+class PersistenceMapAutoLoadOptions(ctypes.Structure):
+    """Native slamtec_aurora_sdk_persistence_map_auto_load_options_t."""
+    _fields_ = [
+        ("flags", ctypes.c_uint32),
+        ("pose_mode", ctypes.c_int),
+        ("poi_name", ctypes.c_char * 64),
+        ("pose", PoseSE3),
+    ]
+
+
+class PersistenceMapStatus(ctypes.Structure):
+    """Native slamtec_aurora_sdk_persistence_map_status_t."""
+    _fields_ = [
+        ("auto_load_enabled", ctypes.c_int),
+        ("auto_load_filename", ctypes.c_char * 256),
+        ("working_state", ctypes.c_int),
+        ("operation_state", ctypes.c_int),
+        ("last_op_result", ctypes.c_int),
+        ("last_op_type", ctypes.c_int),
+        ("last_op_progress", ctypes.c_int),
+        ("last_op_filename", ctypes.c_char * 256),
+        ("storage_path", ctypes.c_char * 512),
+        ("using_external_storage", ctypes.c_int),
+        ("storage_total_bytes", ctypes.c_uint64),
+        ("storage_free_bytes", ctypes.c_uint64),
+        ("auto_load_pose_mode", ctypes.c_int),
+        ("auto_load_poi_name", ctypes.c_char * 64),
+        ("auto_load_pose", PoseSE3),
+    ]
+
+
+class ResumeOptions(ctypes.Structure):
+    """Native slamtec_aurora_sdk_resume_options_t."""
+    _fields_ = [
+        ("flags", ctypes.c_uint32),
+        ("recovery", ctypes.c_int),
+        ("pose", PoseSE3),
+        ("search_radius", ctypes.c_float),
+        ("max_candidates", ctypes.c_uint32),
+        ("map_id", ctypes.c_int32),
+    ]
+
+
+class ForcePoseRequest(ctypes.Structure):
+    """Native slamtec_aurora_sdk_force_pose_request_t."""
+    _fields_ = [
+        ("flags", ctypes.c_uint32),
+        ("pose", PoseSE3),
+        ("search_radius", ctypes.c_float),
+        ("max_candidates", ctypes.c_uint32),
+        ("map_id", ctypes.c_int32),
+    ]
+
+
+class MapStorageLoadSessionOptions(ctypes.Structure):
+    """Native slamtec_aurora_sdk_mapstorage_load_session_options_t."""
+    _fields_ = [
+        ("flags", ctypes.c_uint32),
+        ("resume_pose_twb", PoseSE3),
+    ]
+
+
+class MapStorageSaveSessionOptions(ctypes.Structure):
+    """Native slamtec_aurora_sdk_mapstorage_save_session_options_t."""
+    _fields_ = [
+        ("flags", ctypes.c_uint32),
+    ]
+
+
+class MapStorageSessionOptions(ctypes.Structure):
+    """Native slamtec_aurora_sdk_mapstorage_session_options_t."""
+    _fields_ = [
+        ("load", MapStorageLoadSessionOptions),
+        ("save", MapStorageSaveSessionOptions),
+    ]
+
+
+class TrackingStatusDesc(ctypes.Structure):
+    """Native slamtec_aurora_sdk_tracking_status_desc_t."""
+    _fields_ = [
+        ("tracking_status", ctypes.c_uint32),
+        ("working_state", ctypes.c_uint32),
+        ("pose_recovery_status", ctypes.c_uint32),
+        ("current_map_id", ctypes.c_uint32),
+    ]
+
+
+class HighResTransform(ctypes.Structure):
+    """Native slamtec_aurora_sdk_highres_transform_t."""
+    _fields_ = [
+        ("valid", ctypes.c_int),
+        ("force_scale", ctypes.c_int),
+        ("scale_x", ctypes.c_float),
+        ("scale_y", ctypes.c_float),
+        ("offset_x", ctypes.c_int),
+        ("offset_y", ctypes.c_int),
+        ("standard_width", ctypes.c_int),
+        ("standard_height", ctypes.c_int),
+        ("highres_width", ctypes.c_int),
+        ("highres_height", ctypes.c_int),
+    ]
+
+
+class StereoDepthCalibration(ctypes.Structure):
+    """Native slamtec_aurora_sdk_stereo_depth_calib_t."""
+    _fields_ = [
+        ("disparity_width", ctypes.c_uint32),
+        ("disparity_height", ctypes.c_uint32),
+        ("max_disparity", ctypes.c_uint32),
+        ("matrix_r1", ctypes.c_double * 9),
+        ("matrix_p1", ctypes.c_double * 12),
+        ("matrix_q", ctypes.c_double * 16),
+    ]
+
+
+class SemanticSegmentationBoundingBox(ctypes.Structure):
+    """Native slamtec_aurora_sdk_semantic_segmentation_bounding_box_t."""
+    _fields_ = [
+        ("class_id", ctypes.c_uint32),
+        ("confidence", ctypes.c_float),
+        ("x1", ctypes.c_float),
+        ("y1", ctypes.c_float),
+        ("x2", ctypes.c_float),
+        ("y2", ctypes.c_float),
+    ]
+
+
+class SemanticSegmentationBoundingBoxInfo(ctypes.Structure):
+    """Native slamtec_aurora_sdk_semantic_segmentation_bounding_box_info_t."""
+    _fields_ = [
+        ("timestamp_ns", ctypes.c_uint64),
+        ("bounding_box_count", ctypes.c_size_t),
+        ("bounding_boxes", SemanticSegmentationBoundingBox * 256),
+    ]
+
+
+class POIInfo(ctypes.Structure):
+    """Native slamtec_aurora_sdk_poi_info_t."""
+    _fields_ = [
+        ("poi_id", ctypes.c_uint64),
+        ("name", ctypes.c_char * POI_NAME_MAX_LEN),
+        ("pose", PoseSE3),
+        ("property", ctypes.c_int32),
+        ("map_id", ctypes.c_int64),
+        ("keyframe_id", ctypes.c_int64),
+        ("flags", ctypes.c_uint32),
+    ]
+
+
+class POISelector(ctypes.Structure):
+    """Native slamtec_aurora_sdk_poi_selector_t."""
+    _fields_ = [
+        ("poi_id", ctypes.c_uint64),
+        ("name", ctypes.c_char * POI_NAME_MAX_LEN),
+    ]
+
+
+class POIUpdate(ctypes.Structure):
+    """Native slamtec_aurora_sdk_poi_update_t."""
+    _fields_ = [
+        ("target", POISelector),
+        ("fields", ctypes.c_uint32),
+        ("name", ctypes.c_char * POI_NAME_MAX_LEN),
+        ("pose", PoseSE3),
+        ("property", ctypes.c_int32),
+    ]
+
+
+class POIItemResult(ctypes.Structure):
+    """Native slamtec_aurora_sdk_poi_item_result_t."""
+    _fields_ = [
+        ("poi_id", ctypes.c_uint64),
+        ("status", ctypes.c_uint32),
+    ]
+
+
+POIUpdateCallback = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_uint32, ctypes.POINTER(POIInfo))
+
+# Older applications may import this public name; the SDK returns ImageFrame.
+SemanticSegmentationFrame = ImageFrame

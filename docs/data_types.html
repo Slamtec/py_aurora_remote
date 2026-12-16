@@ -17,9 +17,9 @@
         .nav { background: #34495e; color: white; padding: 10px 0; margin: -40px -40px 40px -40px; border-radius: 8px 8px 0 0; }
         .nav ul { list-style: none; padding: 0 20px; margin: 0; }
         .nav li { display: inline-block; margin-right: 20px; }
-        .nav a { color: #3498db; text-decoration: none; }
+        .nav a { color: white; text-decoration: none; }
         .nav a:hover { text-decoration: underline; }
-        .signature { background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
+        .signature { overflow-wrap: anywhere; background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
         .docstring { margin: 15px 0; }
         .back-to-top { position: fixed; bottom: 20px; right: 20px; background: #3498db; color: white; padding: 10px; border-radius: 50%; text-decoration: none; }
     </style>
@@ -29,7 +29,26 @@
         <nav class="nav">
             <ul>
                 <li><a href="index.html">Home</a></li>
-                <li><a href="aurora_sdk.html">aurora_sdk</a></li>\n<li><a href="c_bindings.html">c_bindings</a></li>\n<li><a href="camera_mask.html">camera_mask</a></li>\n<li><a href="controller.html">controller</a></li>\n<li><a href="dashcam_recorder.html">dashcam_recorder</a></li>\n<li><a href="data_provider.html">data_provider</a></li>\n<li><a href="data_recorder.html">data_recorder</a></li>\n<li><a href="data_types.html">data_types</a></li>\n<li><a href="enhanced_imaging.html">enhanced_imaging</a></li>\n<li><a href="exceptions.html">exceptions</a></li>\n<li><a href="floor_detector.html">floor_detector</a></li>\n<li><a href="lidar_2d_map_builder.html">lidar_2d_map_builder</a></li>\n<li><a href="listener.html">listener</a></li>\n<li><a href="map_manager.html">map_manager</a></li>\n<li><a href="persistent_config.html">persistent_config</a></li>\n<li><a href="timesync.html">timesync</a></li>\n<li><a href="transform_manager.html">transform_manager</a></li>\n<li><a href="utils.html">utils</a></li>
+                <li><a href="aurora_sdk.html">aurora_sdk</a></li>
+<li><a href="c_bindings.html">c_bindings</a></li>
+<li><a href="camera_mask.html">camera_mask</a></li>
+<li><a href="controller.html">controller</a></li>
+<li><a href="dashcam_recorder.html">dashcam_recorder</a></li>
+<li><a href="data_provider.html">data_provider</a></li>
+<li><a href="data_recorder.html">data_recorder</a></li>
+<li><a href="data_types.html">data_types</a></li>
+<li><a href="enhanced_imaging.html">enhanced_imaging</a></li>
+<li><a href="exceptions.html">exceptions</a></li>
+<li><a href="floor_detector.html">floor_detector</a></li>
+<li><a href="lidar_2d_map_builder.html">lidar_2d_map_builder</a></li>
+<li><a href="listener.html">listener</a></li>
+<li><a href="map_manager.html">map_manager</a></li>
+<li><a href="persistence_map.html">persistence_map</a></li>
+<li><a href="persistent_config.html">persistent_config</a></li>
+<li><a href="poi.html">poi</a></li>
+<li><a href="timesync.html">timesync</a></li>
+<li><a href="transform_manager.html">transform_manager</a></li>
+<li><a href="utils.html">utils</a></li>
             </ul>
         </nav>
         <h1>data_types</h1>
@@ -37,59 +56,220 @@
 <h2>Classes</h2>
 <h3>Vector3</h3>
 <div class='docstring'>3D vector structure (slamtec_aurora_sdk_position3d_t).</div>
+<h4>Fields</h4><ul>
+<li><code>x</code> — <code>ctypes.c_double</code></li>
+<li><code>y</code> — <code>ctypes.c_double</code></li>
+<li><code>z</code> — <code>ctypes.c_double</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>to_tuple(self)</code></div>
 <div class='signature'><code>to_numpy(self)</code></div>
 <h3>Quaternion</h3>
 <div class='docstring'>Quaternion structure (slamtec_aurora_sdk_quaternion_t).</div>
+<h4>Fields</h4><ul>
+<li><code>x</code> — <code>ctypes.c_double</code></li>
+<li><code>y</code> — <code>ctypes.c_double</code></li>
+<li><code>z</code> — <code>ctypes.c_double</code></li>
+<li><code>w</code> — <code>ctypes.c_double</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>to_tuple(self)</code></div>
 <div class='signature'><code>to_numpy(self)</code></div>
 <h3>EulerAngle</h3>
 <div class='docstring'>Euler angle structure (slamtec_aurora_sdk_euler_angle_t).</div>
+<h4>Fields</h4><ul>
+<li><code>roll</code> — <code>ctypes.c_double</code></li>
+<li><code>pitch</code> — <code>ctypes.c_double</code></li>
+<li><code>yaw</code> — <code>ctypes.c_double</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>to_tuple(self)</code></div>
 <div class='signature'><code>to_numpy(self)</code></div>
 <h3>Pose</h3>
 <div class='docstring'>Pose structure with translation and rotation (slamtec_aurora_sdk_pose_t).</div>
+<h4>Fields</h4><ul>
+<li><code>translation</code> — <code>Vector3</code></li>
+<li><code>rpy</code> — <code>EulerAngle</code></li>
+</ul>
+<h4>Properties</h4>
+<div class='signature'><code>position</code></div>
+<div class='signature'><code>rotation</code></div>
 <h3>PoseSE3</h3>
 <div class='docstring'>Pose structure in SE3 format (slamtec_aurora_sdk_pose_se3_t).</div>
+<h4>Fields</h4><ul>
+<li><code>translation</code> — <code>Vector3</code></li>
+<li><code>quaternion</code> — <code>Quaternion</code></li>
+</ul>
+<h4>Properties</h4>
+<div class='signature'><code>position</code></div>
+<div class='signature'><code>rotation</code></div>
 <h3>ConnectionInfo</h3>
 <div class='docstring'>Connection info structure (slamtec_aurora_sdk_connection_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>protocol_type</code> — <code>ctypes.c_char * 16</code></li>
+<li><code>address</code> — <code>ctypes.c_char * 64</code></li>
+<li><code>port</code> — <code>ctypes.c_uint16</code></li>
+</ul>
 <h3>ServerConnectionInfo</h3>
 <div class='docstring'>Server connection info structure (slamtec_aurora_sdk_server_connection_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>connection_info</code> — <code>ConnectionInfo * 8</code></li>
+<li><code>connection_count</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>DeviceBasicInfo</h3>
 <div class='docstring'>Device basic info structure (slamtec_aurora_sdk_device_basic_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>model_major</code> — <code>ctypes.c_uint16</code></li>
+<li><code>model_sub</code> — <code>ctypes.c_uint16</code></li>
+<li><code>model_revision</code> — <code>ctypes.c_uint16</code></li>
+<li><code>firmware_version_string</code> — <code>ctypes.c_char * 32</code></li>
+<li><code>firmware_build_date</code> — <code>ctypes.c_char * 16</code></li>
+<li><code>firmware_build_time</code> — <code>ctypes.c_char * 16</code></li>
+<li><code>device_sn</code> — <code>ctypes.c_uint8 * 16</code></li>
+<li><code>device_name</code> — <code>ctypes.c_char * 16</code></li>
+<li><code>hwfeature_bitmaps</code> — <code>ctypes.c_uint64</code></li>
+<li><code>sensing_feature_bitmaps</code> — <code>ctypes.c_uint64</code></li>
+<li><code>swfeature_bitmaps</code> — <code>ctypes.c_uint64</code></li>
+<li><code>device_uptime_us</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>ImageDesc</h3>
 <div class='docstring'>Image description structure (slamtec_aurora_sdk_image_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>width</code> — <code>ctypes.c_uint32</code></li>
+<li><code>height</code> — <code>ctypes.c_uint32</code></li>
+<li><code>stride</code> — <code>ctypes.c_uint32</code></li>
+<li><code>format</code> — <code>ctypes.c_uint32</code></li>
+<li><code>data_size</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>StereoImagePairDesc</h3>
 <div class='docstring'>Stereo image pair description (slamtec_aurora_sdk_stereo_image_pair_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>is_stereo</code> — <code>ctypes.c_uint32</code></li>
+<li><code>left_image_desc</code> — <code>ImageDesc</code></li>
+<li><code>right_image_desc</code> — <code>ImageDesc</code></li>
+</ul>
 <h3>StereoImagePairBuffer</h3>
 <div class='docstring'>Stereo image pair buffer (slamtec_aurora_sdk_stereo_image_pair_buffer_t).</div>
+<h4>Fields</h4><ul>
+<li><code>imgdata_left</code> — <code>ctypes.c_void_p</code></li>
+<li><code>imgdata_right</code> — <code>ctypes.c_void_p</code></li>
+<li><code>imgdata_left_size</code> — <code>ctypes.c_size_t</code></li>
+<li><code>imgdata_right_size</code> — <code>ctypes.c_size_t</code></li>
+</ul>
 <h3>Keypoint</h3>
 <div class='docstring'>Keypoint structure (slamtec_aurora_sdk_keypoint_t).</div>
+<h4>Fields</h4><ul>
+<li><code>x</code> — <code>ctypes.c_float</code></li>
+<li><code>y</code> — <code>ctypes.c_float</code></li>
+<li><code>flags</code> — <code>ctypes.c_uint8</code></li>
+</ul>
 <h3>TrackingDataBuffer</h3>
 <div class='docstring'>Tracking data buffer (slamtec_aurora_sdk_tracking_data_buffer_t).</div>
+<h4>Fields</h4><ul>
+<li><code>imgdata_left</code> — <code>ctypes.c_void_p</code></li>
+<li><code>imgdata_left_size</code> — <code>ctypes.c_size_t</code></li>
+<li><code>imgdata_right</code> — <code>ctypes.c_void_p</code></li>
+<li><code>imgdata_right_size</code> — <code>ctypes.c_size_t</code></li>
+<li><code>keypoints_left</code> — <code>ctypes.POINTER(Keypoint)</code></li>
+<li><code>keypoints_left_buffer_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>keypoints_right</code> — <code>ctypes.POINTER(Keypoint)</code></li>
+<li><code>keypoints_right_buffer_count</code> — <code>ctypes.c_size_t</code></li>
+</ul>
 <h3>TrackingInfo</h3>
 <div class='docstring'>Tracking info structure (slamtec_aurora_sdk_tracking_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>left_image_desc</code> — <code>ImageDesc</code></li>
+<li><code>right_image_desc</code> — <code>ImageDesc</code></li>
+<li><code>is_stereo</code> — <code>ctypes.c_uint32</code></li>
+<li><code>tracking_status</code> — <code>ctypes.c_uint32</code></li>
+<li><code>pose</code> — <code>PoseSE3</code></li>
+<li><code>keypoints_left_count</code> — <code>ctypes.c_uint32</code></li>
+<li><code>keypoints_right_count</code> — <code>ctypes.c_uint32</code></li>
+<li><code>working_state</code> — <code>ctypes.c_uint32</code></li>
+<li><code>current_map_id</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>LidarScanPoint</h3>
 <div class='docstring'>Single LiDAR scan point.</div>
+<h4>Fields</h4><ul>
+<li><code>x</code> — <code>ctypes.c_float</code></li>
+<li><code>y</code> — <code>ctypes.c_float</code></li>
+<li><code>distance</code> — <code>ctypes.c_float</code></li>
+<li><code>angle</code> — <code>ctypes.c_float</code></li>
+<li><code>quality</code> — <code>ctypes.c_uint8</code></li>
+</ul>
 <h3>LidarScanData</h3>
 <div class='docstring'>LiDAR scan data header.</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>point_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>angle_min</code> — <code>ctypes.c_float</code></li>
+<li><code>angle_max</code> — <code>ctypes.c_float</code></li>
+<li><code>angle_increment</code> — <code>ctypes.c_float</code></li>
+<li><code>range_min</code> — <code>ctypes.c_float</code></li>
+<li><code>range_max</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>VersionInfo</h3>
 <div class='docstring'>SDK version info structure.</div>
+<h4>Fields</h4><ul>
+<li><code>sdk_name</code> — <code>ctypes.c_char_p</code></li>
+<li><code>sdk_version_string</code> — <code>ctypes.c_char_p</code></li>
+<li><code>sdk_build_time</code> — <code>ctypes.c_char_p</code></li>
+<li><code>sdk_feature_flags</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>SessionConfig</h3>
 <div class='docstring'>Session configuration structure (slamtec_aurora_sdk_session_config_t).</div>
+<h4>Fields</h4><ul>
+<li><code>version</code> — <code>ctypes.c_uint32</code></li>
+<li><code>creation_flags</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>CameraMaskImageBuffer</h3>
 <div class='docstring'>Camera mask image buffer (slamtec_aurora_sdk_camera_mask_image_buffer_t).</div>
+<h4>Fields</h4><ul>
+<li><code>image_data</code> — <code>ctypes.c_void_p</code></li>
+<li><code>image_data_size</code> — <code>ctypes.c_size_t</code></li>
+</ul>
 <h3>DashcamStatus</h3>
 <div class='docstring'>Dashcam recorder status (slamtec_aurora_sdk_dashcam_status_t).</div>
+<h4>Fields</h4><ul>
+<li><code>enabled</code> — <code>ctypes.c_int</code></li>
+<li><code>recording</code> — <code>ctypes.c_int</code></li>
+<li><code>size_limit_gb</code> — <code>ctypes.c_float</code></li>
+<li><code>current_size_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>working_state</code> — <code>ctypes.c_uint32</code></li>
+<li><code>working_message</code> — <code>ctypes.c_char * 256</code></li>
+<li><code>working_timestamp</code> — <code>ctypes.c_uint64</code></li>
+</ul>
+<h4>Properties</h4>
+<div class='signature'><code>message</code></div>
 <h3>DashcamStorageStatus</h3>
 <div class='docstring'>Dashcam storage status (slamtec_aurora_sdk_dashcam_storage_status_t).</div>
+<h4>Fields</h4><ul>
+<li><code>external_storage_present</code> — <code>ctypes.c_int</code></li>
+<li><code>external_storage_mounted</code> — <code>ctypes.c_int</code></li>
+<li><code>using_external_storage</code> — <code>ctypes.c_int</code></li>
+<li><code>total_space_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>free_space_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>used_by_dashcam_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>last_update_time</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>DashcamSessionInfo</h3>
 <div class='docstring'>Dashcam session info (slamtec_aurora_sdk_dashcam_session_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>session_id</code> — <code>ctypes.c_uint32</code></li>
+<li><code>start_time</code> — <code>ctypes.c_uint64</code></li>
+<li><code>end_time</code> — <code>ctypes.c_uint64</code></li>
+<li><code>size</code> — <code>ctypes.c_uint64</code></li>
+<li><code>start_blob_index</code> — <code>ctypes.c_uint64</code></li>
+<li><code>end_blob_index</code> — <code>ctypes.c_uint64</code></li>
+<li><code>blob_idx_count</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>PoseCovariance</h3>
 <div class='docstring'>Raw pose covariance matrix (slamtec_aurora_sdk_pose_covariance_t).</div>
+<h4>Fields</h4><ul>
+<li><code>covariance_matrix</code> — <code>ctypes.c_float * 36</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>to_list(self)</code></div>
 <div class='signature'><code>to_numpy(self)</code></div>
@@ -97,26 +277,77 @@
 <div class='signature'><code>to_readable(self)</code></div>
 <h3>PoseCovarianceReadable</h3>
 <div class='docstring'>Human-readable pose covariance metrics (slamtec_aurora_sdk_pose_covariance_readable_t).</div>
+<h4>Fields</h4><ul>
+<li><code>position_ellipsoid_95_xyz</code> — <code>ctypes.c_float * 3</code></li>
+<li><code>position_radius_95_xy</code> — <code>ctypes.c_float</code></li>
+<li><code>rotation_1sigma_rpy_deg</code> — <code>ctypes.c_float * 3</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>as_dict(self)</code></div>
 <h3>PoseAugmentationConfig</h3>
 <div class='docstring'>Pose augmentation config (slamtec_aurora_sdk_pose_augmentation_config_t).</div>
+<h4>Fields</h4><ul>
+<li><code>output_frequency</code> — <code>ctypes.c_int</code></li>
+<li><code>enable_smoothing</code> — <code>ctypes.c_int</code></li>
+<li><code>smoothing_factor</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>TimeSyncOptions</h3>
 <div class='docstring'>Time synchronization client options (slamtec_aurora_sdk_timesync_options_t).</div>
+<h4>Fields</h4><ul>
+<li><code>synchronization_interval_ms</code> — <code>ctypes.c_uint32</code></li>
+<li><code>sample_window_size</code> — <code>ctypes.c_uint32</code></li>
+<li><code>outlier_threshold</code> — <code>ctypes.c_double</code></li>
+<li><code>min_samples_for_sync</code> — <code>ctypes.c_uint32</code></li>
+<li><code>timeout_ms</code> — <code>ctypes.c_uint32</code></li>
+<li><code>max_rtt_ms</code> — <code>ctypes.c_double</code></li>
+<li><code>initialize_timeout_ms</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>as_dict(self)</code></div>
 <h3>TimeSyncQuality</h3>
 <div class='docstring'>Time synchronization quality metrics (slamtec_aurora_sdk_timesync_quality_t).</div>
+<h4>Fields</h4><ul>
+<li><code>rmse_ms</code> — <code>ctypes.c_double</code></li>
+<li><code>max_error_ms</code> — <code>ctypes.c_double</code></li>
+<li><code>scale</code> — <code>ctypes.c_double</code></li>
+<li><code>offset_ns</code> — <code>ctypes.c_double</code></li>
+<li><code>scale_std_dev</code> — <code>ctypes.c_double</code></li>
+<li><code>offset_std_dev_ns</code> — <code>ctypes.c_double</code></li>
+<li><code>sample_count</code> — <code>ctypes.c_uint32</code></li>
+<li><code>total_sync_count</code> — <code>ctypes.c_uint32</code></li>
+<li><code>failed_sync_count</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>as_dict(self)</code></div>
 <h3>WallclockOffsetResult</h3>
 <div class='docstring'>Wall clock offset query result (slamtec_aurora_sdk_wallclock_offset_result_t).</div>
+<h4>Fields</h4><ul>
+<li><code>success</code> — <code>ctypes.c_int</code></li>
+<li><code>offset_ns</code> — <code>ctypes.c_int64</code></li>
+<li><code>rtt_ns</code> — <code>ctypes.c_double</code></li>
+<li><code>server_offset_ns</code> — <code>ctypes.c_int64</code></li>
+</ul>
 <h3>WallclockSyncResult</h3>
 <div class='docstring'>Wall clock sync result (slamtec_aurora_sdk_wallclock_sync_result_t).</div>
+<h4>Fields</h4><ul>
+<li><code>success</code> — <code>ctypes.c_int</code></li>
+<li><code>applied_offset_ns</code> — <code>ctypes.c_int64</code></li>
+<li><code>server_utc_ns</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>WallclockAccuracyResult</h3>
 <div class='docstring'>Wall clock sync accuracy result (slamtec_aurora_sdk_wallclock_accuracy_result_t).</div>
+<h4>Fields</h4><ul>
+<li><code>success</code> — <code>ctypes.c_int</code></li>
+<li><code>offset_error_ns</code> — <code>ctypes.c_int64</code></li>
+<li><code>rtt_ns</code> — <code>ctypes.c_double</code></li>
+<li><code>server_utc_ns</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>MapStorageSessionStatus</h3>
 <div class='docstring'>Map storage session status structure (slamtec_aurora_sdk_mapstorage_session_status_t).</div>
+<h4>Fields</h4><ul>
+<li><code>progress</code> — <code>ctypes.c_float</code></li>
+<li><code>flags</code> — <code>ctypes.c_int8</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>is_finished(self)</code></div>
 <div class='docstring'>Check if session finished successfully.</div>
@@ -136,6 +367,12 @@
 <div class='docstring'>Get human-readable status string.</div>
 <h3>IMUData</h3>
 <div class='docstring'>IMU data structure (slamtec_aurora_sdk_imu_data_t).</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>imu_id</code> — <code>ctypes.c_uint32</code></li>
+<li><code>acc</code> — <code>ctypes.c_double * 3</code></li>
+<li><code>gyro</code> — <code>ctypes.c_double * 3</code></li>
+</ul>
 <h4>Methods</h4>
 <div class='signature'><code>get_timestamp_seconds(self)</code></div>
 <div class='docstring'>Get timestamp in seconds (floating point).</div>
@@ -149,10 +386,56 @@
 <div class='docstring'>Convert IMU data to numpy arrays (if available).</div>
 <h3>SDKListenerStruct</h3>
 <div class='docstring'>Native listener structure (slamtec_aurora_sdk_listener_t).</div>
+<h4>Fields</h4><ul>
+<li><code>user_data</code> — <code>ctypes.c_void_p</code></li>
+<li><code>on_raw_image_data</code> — <code>ImageDataCallback</code></li>
+<li><code>on_tracking_data</code> — <code>TrackingDataCallback</code></li>
+<li><code>on_pose_augmentation_result</code> — <code>PoseAugmentationResultCallback</code></li>
+<li><code>on_imu_data</code> — <code>IMUDataCallback</code></li>
+<li><code>on_mapping_flags</code> — <code>MappingFlagsCallback</code></li>
+<li><code>on_device_status</code> — <code>DeviceStatusCallback</code></li>
+<li><code>on_lidar_scan</code> — <code>LidarScanCallback</code></li>
+<li><code>on_camera_preview_image</code> — <code>CameraPreviewImageCallback</code></li>
+<li><code>on_connection_status</code> — <code>ConnectionStatusCallback</code></li>
+<li><code>on_depthcam_image_arrived</code> — <code>DepthcamImageArrivedCallback</code></li>
+<li><code>on_semantic_segmentation_image_arrived</code> — <code>SemanticSegmentationImageArrivedCallback</code></li>
+<li><code>on_pose_covariance</code> — <code>PoseCovarianceCallback</code></li>
+</ul>
 <h3>DeviceBasicInfoWrapper</h3>
 <div class='docstring'>Python wrapper for device basic information matching C++ RemoteDeviceBasicInfo.<br><br>This class wraps slamtec_aurora_sdk_device_basic_info_t and provides<br>capability checking methods matching the C++ SDK interface.</div>
+<h4>Properties</h4>
+<div class='signature'><code>device_name</code></div>
+<div class='docstring'>Get device name.</div>
+<div class='signature'><code>device_model_string</code></div>
+<div class='docstring'>Get device model string (e.g., &#x27;A1M1&#x27;, &#x27;A2M1-r1&#x27;).</div>
+<div class='signature'><code>firmware_version</code></div>
+<div class='docstring'>Get firmware version string.</div>
+<div class='signature'><code>firmware_build_date</code></div>
+<div class='docstring'>Get firmware build date.</div>
+<div class='signature'><code>firmware_build_time</code></div>
+<div class='docstring'>Get firmware build time.</div>
+<div class='signature'><code>hardware_version</code></div>
+<div class='docstring'>Get hardware version string.</div>
+<div class='signature'><code>serial_number</code></div>
+<div class='docstring'>Get device serial number.</div>
+<div class='signature'><code>model_major</code></div>
+<div class='docstring'>Get model major version.</div>
+<div class='signature'><code>model_sub</code></div>
+<div class='docstring'>Get model sub version.</div>
+<div class='signature'><code>model_revision</code></div>
+<div class='docstring'>Get model revision.</div>
+<div class='signature'><code>device_uptime_us</code></div>
+<div class='docstring'>Get device uptime in microseconds.</div>
+<div class='signature'><code>timestamp_ns</code></div>
+<div class='docstring'>Get timestamp when this info was retrieved.</div>
+<div class='signature'><code>hwfeature_bitmaps</code></div>
+<div class='docstring'>Get hardware feature bitmaps.</div>
+<div class='signature'><code>sensing_feature_bitmaps</code></div>
+<div class='docstring'>Get sensing feature bitmaps.</div>
+<div class='signature'><code>swfeature_bitmaps</code></div>
+<div class='docstring'>Get software feature bitmaps.</div>
 <h4>Methods</h4>
-<div class='signature'><code>from_c_struct(cls, c_struct, timestamp_ns)</code></div>
+<div class='signature'><code>from_c_struct(cls, c_struct, timestamp_ns=0)</code></div>
 <div class='docstring'>Create DeviceBasicInfo from C structure.</div>
 <div class='signature'><code>isSupportDepthCamera(self)</code></div>
 <div class='docstring'>Check if depth camera is supported.<br><br>Returns:<br>    bool: True if depth camera is supported, False otherwise</div>
@@ -163,33 +446,43 @@
 <div class='signature'><code>isSupportVSLAM(self)</code></div>
 <div class='docstring'>Check if VSLAM is supported.<br><br>Returns:<br>    bool: True if VSLAM is supported, False otherwise</div>
 <div class='signature'><code>isSupportCoMap(self)</code></div>
-<div class='docstring'>Check if CoMap (2D LIDAR mapping) is supported.<br><br>Returns:<br>    bool: True if CoMap is supported, False otherwise</div>
+<div class='docstring'>Legacy flag. In SDK 2.2 this bit describes sparse VSLAM mapping only.</div>
 <div class='signature'><code>isSupportLiDAR(self)</code></div>
 <div class='docstring'>Check if LiDAR is supported.<br><br>Returns:<br>    bool: True if LiDAR is supported, False otherwise</div>
 <div class='signature'><code>isSupportIMU(self)</code></div>
 <div class='docstring'>Check if IMU is supported.<br><br>Returns:<br>    bool: True if IMU is supported, False otherwise</div>
 <div class='signature'><code>isSupportStereoCamera(self)</code></div>
-<div class='docstring'>Check if stereo camera is supported.<br><br>Returns:<br>    bool: True if stereo camera is supported, False otherwise</div>
+<div class='docstring'>Legacy camera bit, also accepting devices advertising stereo depth.</div>
 <div class='signature'><code>isSupportEnhancedImaging(self)</code></div>
 <div class='docstring'>Check if enhanced imaging is supported.<br><br>Returns:<br>    bool: True if enhanced imaging is supported, False otherwise</div>
+<div class='signature'><code>isSupportPersistenceMap(self)</code></div>
+<div class='docstring'>Whether device-side map storage is advertised.</div>
+<div class='signature'><code>isSupportDashCam(self)</code></div>
+<div class='docstring'>Whether on-device recording is advertised.</div>
+<div class='signature'><code>isSupportHighResolutionCamera(self)</code></div>
+<div class='docstring'>Whether the camera supports the full-resolution stream.</div>
 <h3>DeviceInfo</h3>
 <div class='docstring'>Legacy device info wrapper for backward compatibility.</div>
 <h4>Methods</h4>
 <div class='signature'><code>from_device_basic_info(cls, device_basic_info)</code></div>
 <div class='docstring'>Create legacy DeviceInfo from DeviceBasicInfo.</div>
-<div class='signature'><code>from_c_struct(cls, c_struct, timestamp_ns)</code></div>
+<div class='signature'><code>from_c_struct(cls, c_struct, timestamp_ns=0)</code></div>
 <div class='docstring'>Create DeviceInfo from C structure (DeviceBasicInfo).</div>
 <h3>DeviceStatusDesc</h3>
 <div class='docstring'>Device status descriptor (slamtec_aurora_sdk_device_status_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>status</code> — <code>ctypes.c_uint32</code></li>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>ImageFrame</h3>
 <div class='docstring'>Python wrapper for image frame data.<br><br>This class handles various image formats including regular images (grayscale, BGR, RGBA)<br>and depth data (float32 depth maps).</div>
 <h4>Methods</h4>
-<div class='signature'><code>from_c_desc(cls, desc, data)</code></div>
+<div class='signature'><code>from_c_desc(cls, desc, data=None)</code></div>
 <div class='signature'><code>from_depth_camera_struct(cls, frame_desc, frame_data)</code></div>
 <div class='docstring'>Create ImageFrame from depth camera C structures.</div>
 <div class='signature'><code>from_point3d_struct(cls, frame_desc, frame_data)</code></div>
 <div class='docstring'>Create ImageFrame from point3d C structures.</div>
-<div class='signature'><code>to_numpy_image(self, color_order)</code></div>
+<div class='signature'><code>to_numpy_image(self, color_order=&quot;rgb&quot;)</code></div>
 <div class='docstring'>Convert regular image data to a NumPy array while honoring row stride.<br><br>Args:<br>    color_order (str): `gray`, `rgb`, `bgr`, or `rgba`<br><br>Returns:<br>    numpy.ndarray: Image array in the requested color order, or None if not applicable</div>
 <div class='signature'><code>to_opencv_image(self)</code></div>
 <div class='docstring'>Convert image data to OpenCV-compatible numpy array.<br><br>Returns:<br>    numpy.ndarray: BGR image array ready for OpenCV, or None if no data<br>    <br>Note:<br>    Requires NumPy to be installed.</div>
@@ -201,21 +494,21 @@
 <div class='docstring'>Check if this frame contains point3d data.</div>
 <div class='signature'><code>to_numpy_depth_map(self)</code></div>
 <div class='docstring'>Convert depth data to numpy array.<br><br>Returns:<br>    numpy.ndarray: 2D array of float32 depth values, or None if not depth data</div>
-<div class='signature'><code>to_colorized_depth_map(self, colormap)</code></div>
+<div class='signature'><code>to_colorized_depth_map(self, colormap=None)</code></div>
 <div class='docstring'>Convert depth map to colorized visualization.<br><br>Args:<br>    colormap: OpenCV colormap (default: cv2.COLORMAP_JET)<br>    <br>Returns:<br>    numpy.ndarray: Colorized depth map as BGR image</div>
 <div class='signature'><code>to_point3d_array(self)</code></div>
 <div class='docstring'>Convert point3d data to numpy array of 3D points.<br><br>Returns:<br>    numpy.ndarray: Nx3 array of (x, y, z) points, or None if not point3d data</div>
 <div class='signature'><code>to_point_cloud_data(self)</code></div>
 <div class='docstring'>Convert point3d data to point cloud format.<br><br>Returns:<br>    tuple: (points_xyz, valid_mask) where points_xyz is shaped (height, width, 3)<br>           and valid_mask indicates which points are valid (non-zero)</div>
 <h3>TrackingFrame</h3>
-<div class='docstring'>Python wrapper for tracking frame data.</div>
+<div class='docstring'>One tracking sample, including working_state and current_map_id at timestamp_ns.</div>
 <h4>Methods</h4>
-<div class='signature'><code>from_c_struct(cls, tracking_info, left_keypoints, right_keypoints, left_image_data, right_image_data)</code></div>
+<div class='signature'><code>from_c_struct(cls, tracking_info, left_keypoints=None, right_keypoints=None, left_image_data=None, right_image_data=None)</code></div>
 <div class='docstring'>Create TrackingFrame from C structures.</div>
-<div class='signature'><code>draw_keypoints_on_image(self, opencv_image, image_side, color, radius)</code></div>
-<div class='docstring'>Draw keypoints on a provided OpenCV image.<br><br>Args:<br>    opencv_image (numpy.ndarray): OpenCV image to draw keypoints on<br>    image_side (str): 'left' or 'right' to specify which keypoints to use<br>    color (tuple): BGR color for keypoints (default: green)<br>    radius (int): Radius of keypoint circles<br>    <br>Returns:<br>    numpy.ndarray: Image with keypoints drawn (modifies input image)<br>    <br>Note:<br>    Requires opencv-python to be installed.</div>
-<div class='signature'><code>draw_keypoints(self, image_side, color, radius)</code></div>
-<div class='docstring'>Draw keypoints on the tracking frame's own image and return the result.<br><br>Args:<br>    image_side (str): 'left' or 'right' to specify which image to use<br>    color (tuple): BGR color for keypoints (default: green)<br>    radius (int): Radius of keypoint circles<br>    <br>Returns:<br>    numpy.ndarray: Image with keypoints drawn, or None if no image/keypoints<br>    <br>Note:<br>    Requires opencv-python and numpy to be installed.<br>    This method only works if the tracking frame has image data.</div>
+<div class='signature'><code>draw_keypoints_on_image(self, opencv_image, image_side=&#x27;left&#x27;, color=(0, 255, 0), radius=3)</code></div>
+<div class='docstring'>Draw keypoints on a provided OpenCV image.<br><br>Args:<br>    opencv_image (numpy.ndarray): OpenCV image to draw keypoints on<br>    image_side (str): &#x27;left&#x27; or &#x27;right&#x27; to specify which keypoints to use<br>    color (tuple): BGR color for keypoints (default: green)<br>    radius (int): Radius of keypoint circles<br>    <br>Returns:<br>    numpy.ndarray: Image with keypoints drawn (modifies input image)<br>    <br>Note:<br>    Requires opencv-python to be installed.</div>
+<div class='signature'><code>draw_keypoints(self, image_side=&#x27;left&#x27;, color=(0, 255, 0), radius=3)</code></div>
+<div class='docstring'>Draw keypoints on the tracking frame&#x27;s own image and return the result.<br><br>Args:<br>    image_side (str): &#x27;left&#x27; or &#x27;right&#x27; to specify which image to use<br>    color (tuple): BGR color for keypoints (default: green)<br>    radius (int): Radius of keypoint circles<br>    <br>Returns:<br>    numpy.ndarray: Image with keypoints drawn, or None if no image/keypoints<br>    <br>Note:<br>    Requires opencv-python and numpy to be installed.<br>    This method only works if the tracking frame has image data.</div>
 <h3>ScanData</h3>
 <div class='docstring'>Python wrapper for LiDAR scan data.</div>
 <h4>Methods</h4>
@@ -230,7 +523,7 @@
 <div class='signature'><code>get_scan_count(self)</code></div>
 <div class='docstring'>Get the number of scan points.</div>
 <div class='signature'><code>get_valid_points(self)</code></div>
-<div class='docstring'>Get only valid scan points (quality > 0).</div>
+<div class='docstring'>Get only valid scan points (quality &gt; 0).</div>
 <h3>GridMap2D</h3>
 <div class='docstring'>Python wrapper for 2D grid map data.</div>
 <h4>Methods</h4>
@@ -244,58 +537,576 @@
 <div class='docstring'>Convert grid data to numpy array (requires numpy).</div>
 <h3>GridMapGenerationOptions</h3>
 <div class='docstring'>2D gridmap generation options structure (slamtec_aurora_sdk_2d_gridmap_generation_options_t).</div>
+<h4>Fields</h4><ul>
+<li><code>resolution</code> — <code>ctypes.c_float</code></li>
+<li><code>width</code> — <code>ctypes.c_float</code></li>
+<li><code>height</code> — <code>ctypes.c_float</code></li>
+<li><code>origin_x</code> — <code>ctypes.c_float</code></li>
+<li><code>origin_y</code> — <code>ctypes.c_float</code></li>
+<li><code>height_range_specified</code> — <code>ctypes.c_int</code></li>
+<li><code>min_height</code> — <code>ctypes.c_float</code></li>
+<li><code>max_height</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>GlobalMapDesc</h3>
 <div class='docstring'>Global map description structure (slamtec_aurora_sdk_global_map_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>lastMPCountToFetch</code> — <code>ctypes.c_uint64</code></li>
+<li><code>lastKFCountToFetch</code> — <code>ctypes.c_uint64</code></li>
+<li><code>lastMapCountToFetch</code> — <code>ctypes.c_uint64</code></li>
+<li><code>lastMPRetrieved</code> — <code>ctypes.c_uint64</code></li>
+<li><code>lastKFRetrieved</code> — <code>ctypes.c_uint64</code></li>
+<li><code>totalMPCount</code> — <code>ctypes.c_uint64</code></li>
+<li><code>totalKFCount</code> — <code>ctypes.c_uint64</code></li>
+<li><code>totalMapCount</code> — <code>ctypes.c_uint64</code></li>
+<li><code>totalMPCountFetched</code> — <code>ctypes.c_uint64</code></li>
+<li><code>totalKFCountFetched</code> — <code>ctypes.c_uint64</code></li>
+<li><code>totalMapCountFetched</code> — <code>ctypes.c_uint64</code></li>
+<li><code>currentActiveMPCount</code> — <code>ctypes.c_uint64</code></li>
+<li><code>currentActiveKFCount</code> — <code>ctypes.c_uint64</code></li>
+<li><code>activeMapID</code> — <code>ctypes.c_uint32</code></li>
+<li><code>mappingFlags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>slidingWindowStartKFId</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>MapPointDesc</h3>
 <div class='docstring'>Map point description structure (slamtec_aurora_sdk_map_point_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>map_id</code> — <code>ctypes.c_uint32</code></li>
+<li><code>_padding1</code> — <code>ctypes.c_uint32</code></li>
+<li><code>timestamp</code> — <code>ctypes.c_double</code></li>
+<li><code>position</code> — <code>Vector3</code></li>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>_padding2</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>KeyframeDesc</h3>
 <div class='docstring'>Keyframe description structure (slamtec_aurora_sdk_keyframe_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>parent_id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>map_id</code> — <code>ctypes.c_uint32</code></li>
+<li><code>_padding1</code> — <code>ctypes.c_uint32</code></li>
+<li><code>timestamp</code> — <code>ctypes.c_double</code></li>
+<li><code>pose_se3</code> — <code>PoseSE3</code></li>
+<li><code>pose</code> — <code>Pose</code></li>
+<li><code>looped_frame_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>connected_frame_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>related_mp_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>_padding2</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>MapDesc</h3>
 <div class='docstring'>Map description structure (slamtec_aurora_sdk_map_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>map_id</code> — <code>ctypes.c_uint32</code></li>
+<li><code>map_flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>keyframe_count</code> — <code>ctypes.c_uint64</code></li>
+<li><code>map_point_count</code> — <code>ctypes.c_uint64</code></li>
+<li><code>keyframe_id_start</code> — <code>ctypes.c_uint64</code></li>
+<li><code>keyframe_id_end</code> — <code>ctypes.c_uint64</code></li>
+<li><code>map_point_id_start</code> — <code>ctypes.c_uint64</code></li>
+<li><code>map_point_id_end</code> — <code>ctypes.c_uint64</code></li>
+</ul>
 <h3>MapDataVisitor</h3>
 <div class='docstring'>Map data visitor structure (slamtec_aurora_sdk_map_data_visitor_t).</div>
+<h4>Fields</h4><ul>
+<li><code>user_data</code> — <code>ctypes.c_void_p</code></li>
+<li><code>on_keyframe</code> — <code>KeyframeCallback</code></li>
+<li><code>on_map_point</code> — <code>MapPointCallback</code></li>
+<li><code>on_map_desc</code> — <code>MapDescCallback</code></li>
+</ul>
 <h3>GridMap2DDimension</h3>
 <div class='docstring'>2D gridmap dimension structure (slamtec_aurora_sdk_2dmap_dimension_t).</div>
+<h4>Fields</h4><ul>
+<li><code>min_x</code> — <code>ctypes.c_float</code></li>
+<li><code>min_y</code> — <code>ctypes.c_float</code></li>
+<li><code>max_x</code> — <code>ctypes.c_float</code></li>
+<li><code>max_y</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>Rect</h3>
 <div class='docstring'>Rectangle structure (slamtec_aurora_sdk_rect_t).</div>
+<h4>Fields</h4><ul>
+<li><code>x</code> — <code>ctypes.c_float</code></li>
+<li><code>y</code> — <code>ctypes.c_float</code></li>
+<li><code>width</code> — <code>ctypes.c_float</code></li>
+<li><code>height</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>GridMapGenerationOptions</h3>
 <div class='docstring'>2D gridmap generation options (slamtec_aurora_sdk_2d_gridmap_generation_options_t).</div>
+<h4>Fields</h4><ul>
+<li><code>resolution</code> — <code>ctypes.c_float</code></li>
+<li><code>map_canvas_width</code> — <code>ctypes.c_float</code></li>
+<li><code>map_canvas_height</code> — <code>ctypes.c_float</code></li>
+<li><code>active_map_only</code> — <code>ctypes.c_int</code></li>
+<li><code>height_range_specified</code> — <code>ctypes.c_int</code></li>
+<li><code>min_height</code> — <code>ctypes.c_float</code></li>
+<li><code>max_height</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>GridMap2DFetchInfo</h3>
 <div class='docstring'>2D gridmap fetch info (slamtec_aurora_sdk_2d_gridmap_fetch_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>real_x</code> — <code>ctypes.c_float</code></li>
+<li><code>real_y</code> — <code>ctypes.c_float</code></li>
+<li><code>cell_width</code> — <code>ctypes.c_int</code></li>
+<li><code>cell_height</code> — <code>ctypes.c_int</code></li>
+</ul>
 <h3>FloorDetectionDesc</h3>
 <div class='docstring'>Floor detection description (slamtec_aurora_sdk_floor_detection_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>floorID</code> — <code>ctypes.c_int</code></li>
+<li><code>typical_height</code> — <code>ctypes.c_float</code></li>
+<li><code>confidence</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>FloorDetectionHistogramInfo</h3>
 <div class='docstring'>Floor detection histogram info (slamtec_aurora_sdk_floor_detection_histogram_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>bin_width</code> — <code>ctypes.c_float</code></li>
+<li><code>bin_height_start</code> — <code>ctypes.c_float</code></li>
+<li><code>bin_total_count</code> — <code>ctypes.c_int</code></li>
+</ul>
 <h3>LidarScanPoint</h3>
 <div class='docstring'>LiDAR scan point structure (slamtec_aurora_sdk_lidar_scan_point_t).</div>
+<h4>Fields</h4><ul>
+<li><code>dist</code> — <code>ctypes.c_float</code></li>
+<li><code>angle</code> — <code>ctypes.c_float</code></li>
+<li><code>quality</code> — <code>ctypes.c_uint8</code></li>
+</ul>
 <h3>LidarSinglelayerScanDataInfo</h3>
 <div class='docstring'>LiDAR single layer scan data info (slamtec_aurora_sdk_lidar_singlelayer_scandata_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>layer_id</code> — <code>ctypes.c_int32</code></li>
+<li><code>binded_kf_id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>dyaw</code> — <code>ctypes.c_float</code></li>
+<li><code>scan_count</code> — <code>ctypes.c_uint32</code></li>
+</ul>
 <h3>GridMap2DDimension</h3>
 <div class='docstring'>2D grid map dimension structure (slamtec_aurora_sdk_2dmap_dimension_t).</div>
+<h4>Fields</h4><ul>
+<li><code>min_x</code> — <code>ctypes.c_float</code></li>
+<li><code>min_y</code> — <code>ctypes.c_float</code></li>
+<li><code>max_x</code> — <code>ctypes.c_float</code></li>
+<li><code>max_y</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>GridMap2DGenerationOptions</h3>
 <div class='docstring'>2D grid map generation options (slamtec_aurora_sdk_2d_gridmap_generation_options_t).</div>
+<h4>Fields</h4><ul>
+<li><code>resolution</code> — <code>ctypes.c_float</code></li>
+<li><code>map_canvas_width</code> — <code>ctypes.c_float</code></li>
+<li><code>map_canvas_height</code> — <code>ctypes.c_float</code></li>
+<li><code>active_map_only</code> — <code>ctypes.c_int</code></li>
+<li><code>height_range_specified</code> — <code>ctypes.c_int</code></li>
+<li><code>min_height</code> — <code>ctypes.c_float</code></li>
+<li><code>max_height</code> — <code>ctypes.c_float</code></li>
+</ul>
 <h3>SingleCameraCalibration</h3>
 <div class='docstring'>Single camera calibration structure (slamtec_aurora_sdk_single_camera_calibration_t).</div>
+<h4>Fields</h4><ul>
+<li><code>len_type</code> — <code>ctypes.c_uint32</code></li>
+<li><code>color_mode</code> — <code>ctypes.c_uint32</code></li>
+<li><code>width</code> — <code>ctypes.c_int</code></li>
+<li><code>height</code> — <code>ctypes.c_int</code></li>
+<li><code>fps</code> — <code>ctypes.c_int</code></li>
+<li><code>intrinsics</code> — <code>ctypes.c_float * 4</code></li>
+<li><code>distortion</code> — <code>ctypes.c_float * 5</code></li>
+</ul>
 <h3>ExtCameraTransform</h3>
 <div class='docstring'>External camera transform structure (slamtec_aurora_sdk_ext_camera_transform_t).</div>
+<h4>Fields</h4><ul>
+<li><code>t_c2_c1</code> — <code>ctypes.c_float * 16</code></li>
+</ul>
 <h3>CameraCalibrationInfo</h3>
 <div class='docstring'>Camera calibration info structure (slamtec_aurora_sdk_camera_calibration_t).</div>
+<h4>Fields</h4><ul>
+<li><code>camera_type</code> — <code>ctypes.c_uint32</code></li>
+<li><code>camera_calibration</code> — <code>SingleCameraCalibration * 4</code></li>
+<li><code>ext_camera_transform</code> — <code>ExtCameraTransform * 4</code></li>
+</ul>
 <h3>TransformCalibrationInfo</h3>
 <div class='docstring'>Transform calibration info structure (slamtec_aurora_sdk_transform_calibration_t).</div>
+<h4>Fields</h4><ul>
+<li><code>t_base_cam</code> — <code>PoseSE3</code></li>
+<li><code>t_camera_imu</code> — <code>PoseSE3</code></li>
+</ul>
 <h3>SemanticSegmentationConfig</h3>
 <div class='docstring'>Semantic segmentation configuration structure (slamtec_aurora_sdk_semantic_segmentation_config_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>fps</code> — <code>ctypes.c_float</code></li>
+<li><code>frame_skip</code> — <code>ctypes.c_int</code></li>
+<li><code>image_width</code> — <code>ctypes.c_int</code></li>
+<li><code>image_height</code> — <code>ctypes.c_int</code></li>
+<li><code>support_alternative_model</code> — <code>ctypes.c_int</code></li>
+</ul>
 <h3>SemanticSegmentationLabelName</h3>
 <div class='docstring'>Semantic segmentation label name structure.</div>
+<h4>Fields</h4><ul>
+<li><code>name</code> — <code>ctypes.c_char * 64</code></li>
+</ul>
 <h3>SemanticSegmentationLabelInfo</h3>
 <div class='docstring'>Semantic segmentation label information structure.</div>
+<h4>Fields</h4><ul>
+<li><code>label_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>label_names</code> — <code>SemanticSegmentationLabelName * 256</code></li>
+</ul>
 <h3>EnhancedImagingFrameDesc</h3>
 <div class='docstring'>Enhanced imaging frame descriptor (slamtec_aurora_sdk_enhanced_imaging_frame_desc_t).</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>image_desc</code> — <code>ImageDesc</code></li>
+</ul>
 <h3>EnhancedImagingFrameBuffer</h3>
 <div class='docstring'>Enhanced imaging frame buffer (slamtec_aurora_sdk_enhanced_imaging_frame_buffer_t).</div>
+<h4>Fields</h4><ul>
+<li><code>frame_data</code> — <code>ctypes.c_void_p</code></li>
+<li><code>frame_data_size</code> — <code>ctypes.c_size_t</code></li>
+</ul>
 <h3>DepthcamConfigInfo</h3>
 <div class='docstring'>Depth camera configuration info (slamtec_aurora_sdk_depthcam_config_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>fps</code> — <code>ctypes.c_float</code></li>
+<li><code>frame_skip</code> — <code>ctypes.c_int</code></li>
+<li><code>image_width</code> — <code>ctypes.c_int</code></li>
+<li><code>image_height</code> — <code>ctypes.c_int</code></li>
+<li><code>binded_cam_id</code> — <code>ctypes.c_int</code></li>
+<li><code>support_precision_mode</code> — <code>ctypes.c_int</code></li>
+<li><code>support_confidence_map</code> — <code>ctypes.c_int</code></li>
+<li><code>confidence_threshold</code> — <code>ctypes.c_int</code></li>
+</ul>
 <h3>IMUInfo</h3>
 <div class='docstring'>IMU information structure (slamtec_aurora_sdk_imu_info_t).</div>
+<h4>Fields</h4><ul>
+<li><code>valid</code> — <code>ctypes.c_int</code></li>
+<li><code>tcb</code> — <code>PoseSE3</code></li>
+<li><code>tc_imu</code> — <code>PoseSE3</code></li>
+<li><code>cov_noise</code> — <code>ctypes.c_double * 6</code></li>
+<li><code>cov_random_walk</code> — <code>ctypes.c_double * 6</code></li>
+</ul>
+<h3>PersistenceMapFileInfo</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_persistence_map_file_info_t.</div>
+<h4>Fields</h4><ul>
+<li><code>filename</code> — <code>ctypes.c_char * 256</code></li>
+<li><code>size_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>modified_time</code> — <code>ctypes.c_int64</code></li>
+</ul>
+<h3>PersistenceMapOpResponse</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_persistence_map_op_response_t.</div>
+<h4>Fields</h4><ul>
+<li><code>success</code> — <code>ctypes.c_int</code></li>
+<li><code>message</code> — <code>ctypes.c_char * 256</code></li>
+<li><code>filename</code> — <code>ctypes.c_char * 256</code></li>
+</ul>
+<h3>PersistenceMapAutoLoadOptions</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_persistence_map_auto_load_options_t.</div>
+<h4>Fields</h4><ul>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>pose_mode</code> — <code>ctypes.c_int</code></li>
+<li><code>poi_name</code> — <code>ctypes.c_char * 64</code></li>
+<li><code>pose</code> — <code>PoseSE3</code></li>
+</ul>
+<h3>PersistenceMapStatus</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_persistence_map_status_t.</div>
+<h4>Fields</h4><ul>
+<li><code>auto_load_enabled</code> — <code>ctypes.c_int</code></li>
+<li><code>auto_load_filename</code> — <code>ctypes.c_char * 256</code></li>
+<li><code>working_state</code> — <code>ctypes.c_int</code></li>
+<li><code>operation_state</code> — <code>ctypes.c_int</code></li>
+<li><code>last_op_result</code> — <code>ctypes.c_int</code></li>
+<li><code>last_op_type</code> — <code>ctypes.c_int</code></li>
+<li><code>last_op_progress</code> — <code>ctypes.c_int</code></li>
+<li><code>last_op_filename</code> — <code>ctypes.c_char * 256</code></li>
+<li><code>storage_path</code> — <code>ctypes.c_char * 512</code></li>
+<li><code>using_external_storage</code> — <code>ctypes.c_int</code></li>
+<li><code>storage_total_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>storage_free_bytes</code> — <code>ctypes.c_uint64</code></li>
+<li><code>auto_load_pose_mode</code> — <code>ctypes.c_int</code></li>
+<li><code>auto_load_poi_name</code> — <code>ctypes.c_char * 64</code></li>
+<li><code>auto_load_pose</code> — <code>PoseSE3</code></li>
+</ul>
+<h3>ResumeOptions</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_resume_options_t.</div>
+<h4>Fields</h4><ul>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>recovery</code> — <code>ctypes.c_int</code></li>
+<li><code>pose</code> — <code>PoseSE3</code></li>
+<li><code>search_radius</code> — <code>ctypes.c_float</code></li>
+<li><code>max_candidates</code> — <code>ctypes.c_uint32</code></li>
+<li><code>map_id</code> — <code>ctypes.c_int32</code></li>
+</ul>
+<h3>ForcePoseRequest</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_force_pose_request_t.</div>
+<h4>Fields</h4><ul>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>pose</code> — <code>PoseSE3</code></li>
+<li><code>search_radius</code> — <code>ctypes.c_float</code></li>
+<li><code>max_candidates</code> — <code>ctypes.c_uint32</code></li>
+<li><code>map_id</code> — <code>ctypes.c_int32</code></li>
+</ul>
+<h3>MapStorageLoadSessionOptions</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_mapstorage_load_session_options_t.</div>
+<h4>Fields</h4><ul>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+<li><code>resume_pose_twb</code> — <code>PoseSE3</code></li>
+</ul>
+<h3>MapStorageSaveSessionOptions</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_mapstorage_save_session_options_t.</div>
+<h4>Fields</h4><ul>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+</ul>
+<h3>MapStorageSessionOptions</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_mapstorage_session_options_t.</div>
+<h4>Fields</h4><ul>
+<li><code>load</code> — <code>MapStorageLoadSessionOptions</code></li>
+<li><code>save</code> — <code>MapStorageSaveSessionOptions</code></li>
+</ul>
+<h3>TrackingStatusDesc</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_tracking_status_desc_t.</div>
+<h4>Fields</h4><ul>
+<li><code>tracking_status</code> — <code>ctypes.c_uint32</code></li>
+<li><code>working_state</code> — <code>ctypes.c_uint32</code></li>
+<li><code>pose_recovery_status</code> — <code>ctypes.c_uint32</code></li>
+<li><code>current_map_id</code> — <code>ctypes.c_uint32</code></li>
+</ul>
+<h3>HighResTransform</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_highres_transform_t.</div>
+<h4>Fields</h4><ul>
+<li><code>valid</code> — <code>ctypes.c_int</code></li>
+<li><code>force_scale</code> — <code>ctypes.c_int</code></li>
+<li><code>scale_x</code> — <code>ctypes.c_float</code></li>
+<li><code>scale_y</code> — <code>ctypes.c_float</code></li>
+<li><code>offset_x</code> — <code>ctypes.c_int</code></li>
+<li><code>offset_y</code> — <code>ctypes.c_int</code></li>
+<li><code>standard_width</code> — <code>ctypes.c_int</code></li>
+<li><code>standard_height</code> — <code>ctypes.c_int</code></li>
+<li><code>highres_width</code> — <code>ctypes.c_int</code></li>
+<li><code>highres_height</code> — <code>ctypes.c_int</code></li>
+</ul>
+<h3>StereoDepthCalibration</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_stereo_depth_calib_t.</div>
+<h4>Fields</h4><ul>
+<li><code>disparity_width</code> — <code>ctypes.c_uint32</code></li>
+<li><code>disparity_height</code> — <code>ctypes.c_uint32</code></li>
+<li><code>max_disparity</code> — <code>ctypes.c_uint32</code></li>
+<li><code>matrix_r1</code> — <code>ctypes.c_double * 9</code></li>
+<li><code>matrix_p1</code> — <code>ctypes.c_double * 12</code></li>
+<li><code>matrix_q</code> — <code>ctypes.c_double * 16</code></li>
+</ul>
+<h3>SemanticSegmentationBoundingBox</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_semantic_segmentation_bounding_box_t.</div>
+<h4>Fields</h4><ul>
+<li><code>class_id</code> — <code>ctypes.c_uint32</code></li>
+<li><code>confidence</code> — <code>ctypes.c_float</code></li>
+<li><code>x1</code> — <code>ctypes.c_float</code></li>
+<li><code>y1</code> — <code>ctypes.c_float</code></li>
+<li><code>x2</code> — <code>ctypes.c_float</code></li>
+<li><code>y2</code> — <code>ctypes.c_float</code></li>
+</ul>
+<h3>SemanticSegmentationBoundingBoxInfo</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_semantic_segmentation_bounding_box_info_t.</div>
+<h4>Fields</h4><ul>
+<li><code>timestamp_ns</code> — <code>ctypes.c_uint64</code></li>
+<li><code>bounding_box_count</code> — <code>ctypes.c_size_t</code></li>
+<li><code>bounding_boxes</code> — <code>SemanticSegmentationBoundingBox * 256</code></li>
+</ul>
+<h3>POIInfo</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_poi_info_t.</div>
+<h4>Fields</h4><ul>
+<li><code>poi_id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>name</code> — <code>ctypes.c_char * POI_NAME_MAX_LEN</code></li>
+<li><code>pose</code> — <code>PoseSE3</code></li>
+<li><code>property</code> — <code>ctypes.c_int32</code></li>
+<li><code>map_id</code> — <code>ctypes.c_int64</code></li>
+<li><code>keyframe_id</code> — <code>ctypes.c_int64</code></li>
+<li><code>flags</code> — <code>ctypes.c_uint32</code></li>
+</ul>
+<h3>POISelector</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_poi_selector_t.</div>
+<h4>Fields</h4><ul>
+<li><code>poi_id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>name</code> — <code>ctypes.c_char * POI_NAME_MAX_LEN</code></li>
+</ul>
+<h3>POIUpdate</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_poi_update_t.</div>
+<h4>Fields</h4><ul>
+<li><code>target</code> — <code>POISelector</code></li>
+<li><code>fields</code> — <code>ctypes.c_uint32</code></li>
+<li><code>name</code> — <code>ctypes.c_char * POI_NAME_MAX_LEN</code></li>
+<li><code>pose</code> — <code>PoseSE3</code></li>
+<li><code>property</code> — <code>ctypes.c_int32</code></li>
+</ul>
+<h3>POIItemResult</h3>
+<div class='docstring'>Native slamtec_aurora_sdk_poi_item_result_t.</div>
+<h4>Fields</h4><ul>
+<li><code>poi_id</code> — <code>ctypes.c_uint64</code></li>
+<li><code>status</code> — <code>ctypes.c_uint32</code></li>
+</ul>
+<h2>Constants</h2><ul>
+<li><code>ERRORCODE_OK = 0</code></li>
+<li><code>ERRORCODE_OP_FAILED = -1</code></li>
+<li><code>ERRORCODE_INVALID_ARGUMENT = -2</code></li>
+<li><code>ERRORCODE_NOT_SUPPORTED = -3</code></li>
+<li><code>ERRORCODE_NOT_IMPLEMENTED = -4</code></li>
+<li><code>ERRORCODE_TIMEOUT = -5</code></li>
+<li><code>ERRORCODE_IO_ERROR = -6</code></li>
+<li><code>ERRORCODE_NOT_READY = -7</code></li>
+<li><code>ERRORCODE_INSUFFICIENT_BUFFER = -8</code></li>
+<li><code>ENHANCED_IMAGE_TYPE_NONE = 0</code></li>
+<li><code>ENHANCED_IMAGE_TYPE_DEPTH = 1</code></li>
+<li><code>ENHANCED_IMAGE_TYPE_SEMANTIC_SEGMENTATION = 2</code></li>
+<li><code>DEPTHCAM_FRAME_TYPE_DEPTH_MAP = 0</code></li>
+<li><code>DEPTHCAM_FRAME_TYPE_POINT3D = 1</code></li>
+<li><code>DATARECORDER_TYPE_NONE = 0</code></li>
+<li><code>DATARECORDER_TYPE_RAW_DATASET = 1</code></li>
+<li><code>DATARECORDER_TYPE_COLMAP_DATASET = 2</code></li>
+<li><code>SESSION_FLAG_DEFAULT = 0</code></li>
+<li><code>SESSION_FLAG_NO_PREVIEW_IMAGE_SUBSCRIPTION = 1 &lt;&lt; 0</code></li>
+<li><code>POWER_OP_REBOOT = 0</code></li>
+<li><code>POWER_OP_SHUTDOWN = 1</code></li>
+<li><code>POSE_AUGMENTATION_MODE_VISUAL_ONLY = 0</code></li>
+<li><code>POSE_AUGMENTATION_MODE_IMU_VISION_MIXED = 1</code></li>
+<li><code>POSE_OUTPUT_FREQ_HIGHEST_POSSIBLE = 0</code></li>
+<li><code>POSE_OUTPUT_FREQ_50HZ = 50</code></li>
+<li><code>POSE_OUTPUT_FREQ_100HZ = 100</code></li>
+<li><code>POSE_OUTPUT_FREQ_200HZ = 200</code></li>
+<li><code>TIMESYNC_DEFAULT_PORT = 9527</code></li>
+<li><code>TIMESYNC_DOMAIN_STEADY_CLOCK = 0</code></li>
+<li><code>TIMESYNC_DOMAIN_WALL_CLOCK = 1</code></li>
+<li><code>DASHCAM_STATE_UNKNOWN = 0</code></li>
+<li><code>DASHCAM_STATE_INITIALIZING = 1</code></li>
+<li><code>DASHCAM_STATE_READY = 2</code></li>
+<li><code>DASHCAM_STATE_RECORDING = 3</code></li>
+<li><code>DASHCAM_STATE_ERROR_INIT = 4</code></li>
+<li><code>DASHCAM_STATE_ERROR_STORAGE_FULL = 5</code></li>
+<li><code>DASHCAM_STATE_ERROR_WRITE_FAILED = 6</code></li>
+<li><code>CONNECTION_STATUS_LOST = 0</code></li>
+<li><code>CONNECTION_STATUS_RESTORED = 1</code></li>
+<li><code>CONNECTION_STATUS_DEVICE_CONFIG_CHANGED = 2</code></li>
+<li><code>DEVICE_STATUS_INITED = 0</code></li>
+<li><code>DEVICE_STATUS_INIT_FAILED = 1</code></li>
+<li><code>DEVICE_STATUS_LOOP_CLOSURE = 2</code></li>
+<li><code>DEVICE_STATUS_OPTIMIZATION_COMPLETED = 3</code></li>
+<li><code>DEVICE_STATUS_TRACKING_LOST = 4</code></li>
+<li><code>DEVICE_STATUS_TRACKING_RECOVERED = 5</code></li>
+<li><code>DEVICE_STATUS_MAP_UPDATED = 6</code></li>
+<li><code>DEVICE_STATUS_MAP_CLEARED = 7</code></li>
+<li><code>DEVICE_STATUS_MAP_SWITCHED = 8</code></li>
+<li><code>DEVICE_STATUS_MAP_LOADING_STARTED = 9</code></li>
+<li><code>DEVICE_STATUS_MAP_SAVING_STARTED = 10</code></li>
+<li><code>DEVICE_STATUS_MAP_LOADING_COMPLETED = 11</code></li>
+<li><code>DEVICE_STATUS_MAP_SAVING_COMPLETED = 12</code></li>
+<li><code>DEVICE_STATUS_RELOCALIZATION_SUCCESS = 13</code></li>
+<li><code>DEVICE_STATUS_RELOCALIZATION_FAILED = 14</code></li>
+<li><code>DEVICE_STATUS_RELOCALIZATION_CANCELLED = 15</code></li>
+<li><code>DEVICE_STATUS_RELOCALIZATION_STARTED = 16</code></li>
+<li><code>DEVICE_RELOCALIZATION_STATUS_NONE = 0</code></li>
+<li><code>DEVICE_RELOCALIZATION_STATUS_IN_PROGRESS = 1</code></li>
+<li><code>DEVICE_RELOCALIZATION_STATUS_SUCCEED = 2</code></li>
+<li><code>DEVICE_RELOCALIZATION_STATUS_FAILED = 3</code></li>
+<li><code>SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_LIDAR = 1 &lt;&lt; 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_IMU = 1 &lt;&lt; 4</code></li>
+<li><code>SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_STEREO_CAMERA = 1 &lt;&lt; 2</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_VSLAM = 1 &lt;&lt; 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_COMAP = 1 &lt;&lt; 1</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_STEREO_DENSE_DISPARITY = 1 &lt;&lt; 16</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SENSING_FEATURE_BIT_SEMANTIC_SEGMENTATION = 1 &lt;&lt; 17</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_CAMERA_PREVIEW_STREAM = 1 &lt;&lt; 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_ENHANCED_IMAGING = 1 &lt;&lt; 1</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_TYPE_UPLOAD = 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_TYPE_DOWNLOAD = 1</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_FINISHED = 2</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_WORKING = 1</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_IDLE = 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_FAILED = -1</code></li>
+<li><code>SLAMTEC_AURORA_SDK_KEYFRAME_FLAG_NONE = 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_KEYFRAME_FLAG_BAD = 1 &lt;&lt; 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_KEYFRAME_FLAG_FIXED = 1 &lt;&lt; 1</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAP_FETCH_FLAG_ALL = 0xFFFFFFFF</code></li>
+<li><code>SLAMTEC_AURORA_SDK_KF_FETCH_FLAG_ALL = 0xFFFFFFFF</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MP_FETCH_FLAG_ALL = 0xFFFFFFFF</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_ABORTED = -2</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_REJECTED = -3</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_STATUS_TIMEOUT = -4</code></li>
+<li><code>SLAMTEC_AURORA_SDK_KEYFRAME_FETCH_FLAG_NONE = 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_KEYFRAME_FETCH_FLAG_RELATED_MP = 1 &lt;&lt; 0</code></li>
+<li><code>SLAMTEC_AURORA_SDK_MAP_POINT_FETCH_FLAG_NONE = 0</code></li>
+<li><code>PERSISTENCE_MAP_STATE_UNKNOWN = 0</code></li>
+<li><code>PERSISTENCE_MAP_STATE_INITIALIZING = 1</code></li>
+<li><code>PERSISTENCE_MAP_STATE_READY = 2</code></li>
+<li><code>PERSISTENCE_MAP_STATE_BUSY = 3</code></li>
+<li><code>PERSISTENCE_MAP_STATE_ERROR_STORAGE = 4</code></li>
+<li><code>PERSISTENCE_MAP_STATE_ERROR_IO = 5</code></li>
+<li><code>PERSISTENCE_MAP_STATE_ERROR_INIT = 6</code></li>
+<li><code>PERSISTENCE_MAP_OP_IDLE = 0</code></li>
+<li><code>PERSISTENCE_MAP_OP_SAVING = 1</code></li>
+<li><code>PERSISTENCE_MAP_OP_LOADING = 2</code></li>
+<li><code>PERSISTENCE_MAP_OP_DELETING = 3</code></li>
+<li><code>PERSISTENCE_MAP_OP_RENAMING = 4</code></li>
+<li><code>PERSISTENCE_MAP_RESULT_NONE = 0</code></li>
+<li><code>PERSISTENCE_MAP_RESULT_SUCCESS = 1</code></li>
+<li><code>PERSISTENCE_MAP_RESULT_FAILED = 2</code></li>
+<li><code>PERSISTENCE_MAP_RESULT_ABORTED = 3</code></li>
+<li><code>MAP_AUTO_LOAD_POSE_MODE_NONE = 0</code></li>
+<li><code>MAP_AUTO_LOAD_POSE_MODE_POI = 1</code></li>
+<li><code>MAP_AUTO_LOAD_POSE_MODE_POSE = 2</code></li>
+<li><code>RESUME_RECOVERY_LAST_POSE = 0</code></li>
+<li><code>RESUME_RECOVERY_FORCE_POSE = 1</code></li>
+<li><code>RESUME_RECOVERY_RELOCALIZE = 2</code></li>
+<li><code>RESUME_OPTION_NONE = 0</code></li>
+<li><code>RESUME_OPTION_HAS_POSE = 0x1 &lt;&lt; 0</code></li>
+<li><code>MAPSTORAGE_SESSION_OPTION_NONE = 0</code></li>
+<li><code>MAPSTORAGE_SESSION_OPTION_PAUSE_DURING_LOADING = 0x1 &lt;&lt; 0</code></li>
+<li><code>MAPSTORAGE_SESSION_OPTION_HAS_RESUME_POSE = 0x1 &lt;&lt; 1</code></li>
+<li><code>MAPPING_FLAG_NONE = 0</code></li>
+<li><code>MAPPING_FLAG_LOC_MODE = 0x1 &lt;&lt; 0</code></li>
+<li><code>MAPPING_FLAG_LC_DISABLED = 0x1 &lt;&lt; 2</code></li>
+<li><code>MAPPING_FLAG_GBA_RUNNING = 0x1 &lt;&lt; 3</code></li>
+<li><code>MAPPING_FLAG_LOCALIZATION_FROZEN = 0x1 &lt;&lt; 5</code></li>
+<li><code>MAPPING_FLAG_LOCALIZATION_RESUMING = 0x1 &lt;&lt; 6</code></li>
+<li><code>MAPPING_FLAG_LOCALIZATION_FREEZING = 0x1 &lt;&lt; 7</code></li>
+<li><code>MAPPING_FLAG_LOSTED = 0x1 &lt;&lt; 16</code></li>
+<li><code>MAPPING_FLAG_STORAGE_IN_PROGRESS = 0x1 &lt;&lt; 17</code></li>
+<li><code>POSE_RECOVERY_STATUS_NONE = 0</code></li>
+<li><code>POSE_RECOVERY_STATUS_IN_PROGRESS = 1</code></li>
+<li><code>POSE_RECOVERY_STATUS_SUCCEED = 2</code></li>
+<li><code>POSE_RECOVERY_STATUS_FAILED = 3</code></li>
+<li><code>POSE_UPDATE_POLICY_ALWAYS = 0</code></li>
+<li><code>POSE_UPDATE_POLICY_ON_TRACK_ONLY = 1</code></li>
+<li><code>WORKING_STATE_TRACKING_LOST = 0</code></li>
+<li><code>WORKING_STATE_ON_TRACK = 1</code></li>
+<li><code>WORKING_STATE_RECOVERING = 2</code></li>
+<li><code>WORKING_STATE_TRACKING_PAUSED = 3</code></li>
+<li><code>POI_FLAG_NONE = 0</code></li>
+<li><code>POI_FLAG_POSE_STALE = 0x1 &lt;&lt; 0</code></li>
+<li><code>POI_FIELD_NAME = 0x1 &lt;&lt; 0</code></li>
+<li><code>POI_FIELD_POSE = 0x1 &lt;&lt; 1</code></li>
+<li><code>POI_FIELD_PROPERTY = 0x1 &lt;&lt; 2</code></li>
+<li><code>POI_STATUS_OK = 0</code></li>
+<li><code>POI_STATUS_NOT_FOUND = 1</code></li>
+<li><code>POI_STATUS_NAME_ALREADY_EXISTS = 2</code></li>
+<li><code>POI_STATUS_NO_ANCHOR_KEYFRAME = 3</code></li>
+<li><code>POI_STATUS_MAP_SAVING = 4</code></li>
+<li><code>POI_STATUS_INVALID_REQUEST = 5</code></li>
+<li><code>POI_STATUS_NOT_READY = 6</code></li>
+<li><code>POI_STATUS_INTERNAL_ERROR = 7</code></li>
+<li><code>POI_STATUS_POSE_UNAVAILABLE = 8</code></li>
+<li><code>POI_STATUS_TIMEOUT = 9</code></li>
+<li><code>POI_STATUS_NOT_CONNECTED = 10</code></li>
+<li><code>POI_STATUS_NOT_SUPPORTED = 11</code></li>
+<li><code>POI_STATUS_FAILED = 12</code></li>
+<li><code>POI_MONITOR_EVENT_UPDATED = 0</code></li>
+<li><code>POI_MONITOR_EVENT_REMOVED = 1</code></li>
+<li><code>POI_NAME_MAX_LEN = 64</code></li>
+<li><code>ENHANCED_IMAGE_TYPE_DEPTH_CONFIDENCE = 3</code></li>
+<li><code>ERRORCODE_NOT_FOUND = -9</code></li>
+<li><code>ERRORCODE_ALREADY_EXIST = -10</code></li>
+<li><code>DEVICE_STATUS_TRACKING_ON_TRACKED_MAP = 17</code></li>
+<li><code>DEVICE_STATUS_MAPPING_MODE_ENTERED = 18</code></li>
+<li><code>DEVICE_STATUS_LOCALIZATION_MODE_ENTERED = 19</code></li>
+<li><code>DEVICE_STATUS_POI_UPDATED = 20</code></li>
+<li><code>DEVICE_STATUS_CONFIGURATION_OPTIMIZED = 21</code></li>
+<li><code>SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_CAMERA_HIGH_RESOLUTION = 1 &lt;&lt; 18</code></li>
+<li><code>SLAMTEC_AURORA_SDK_HW_FEATURE_BIT_CAMERA_COLOR_MODE = 1 &lt;&lt; 17</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_PERSISTENCE_MAP = 1 &lt;&lt; 19</code></li>
+<li><code>SLAMTEC_AURORA_SDK_SW_FEATURE_BIT_DASHCAM = 1 &lt;&lt; 20</code></li>
+</ul>
         <a href="#" class="back-to-top">↑</a>
     </div>
 </body>

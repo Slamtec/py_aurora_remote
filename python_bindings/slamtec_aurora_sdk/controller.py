@@ -14,6 +14,10 @@ Aurora SDK Controller component.
 Handles device connection, session management, and control operations.
 """
 
+import ctypes
+import math
+
+from . import _native, data_types as dt
 from .c_bindings import get_c_bindings
 from .data_types import (
     DeviceInfo,
@@ -45,6 +49,7 @@ class Controller:
             self._c_bindings_error = str(e)
         
         self._session_handle = None
+        self._poi_monitors = {}
         self._connected = False
         self._device_info = None
         self._current_server_info = None
@@ -107,6 +112,7 @@ class Controller:
             except:
                 pass  # Ignore errors during cleanup
             finally:
+                self._poi_monitors.clear()
                 self._session_handle = None
                 self._connected = False
                 self._device_info = None
@@ -344,7 +350,7 @@ class Controller:
         Set enhanced imaging subscription for specific image type.
         
         Args:
-            enhanced_image_type (int): Type of enhanced image (0: depth, 1: semantic segmentation)
+            enhanced_image_type (int): Depth (1), semantic segmentation (2) or depth confidence (3)
             enable (bool): True to enable, False to disable
             
         Returns:
@@ -371,7 +377,7 @@ class Controller:
         Check if enhanced imaging is subscribed for specific image type.
         
         Args:
-            enhanced_image_type (int): Type of enhanced image (0: depth, 1: semantic segmentation)
+            enhanced_image_type (int): Depth (1), semantic segmentation (2) or depth confidence (3)
             
         Returns:
             bool: True if subscribed, False otherwise
@@ -875,3 +881,80 @@ class Controller:
     def session_handle(self):
         """Get the session handle for use by other components."""
         return self._session_handle
+
+    def _control(self, name, *args):
+        self._ensure_c_bindings()
+        handle = _native.session(self)
+        function = getattr(self._c_bindings.lib, "slamtec_aurora_sdk_controller_" + name)
+        _native.check(function(handle, *args), name)
+        return True
+
+    def set_fullres_image_subscription(self, enable):
+        """Subscribe to full-resolution stereo images. Disable after use to free bandwidth."""
+        return self._control("set_fullres_image_subscription", int(bool(enable)))
+
+    def set_stereo_depth_precision_mode(self, enable, timeout_ms=5000):
+        """Change the device-wide depth precision mode on supported models."""
+        return self._control("set_stereo_depth_precision_mode", int(bool(enable)),
+                             _native.timeout(timeout_ms))
+
+    def set_stereo_depth_confidence_threshold(self, threshold, timeout_ms=5000):
+        """Set the device-wide stereo confidence threshold (0 to 255 inclusive)."""
+        return self._control("set_stereo_depth_confidence_threshold",
+                             _native.integer(threshold, "threshold", 0, 255), _native.timeout(timeout_ms))
+
+    def get_tracking_status(self, timeout_ms=5000):
+        """Return TrackingStatusDesc with working state, map ID and pose recovery status."""
+        status = dt.TrackingStatusDesc()
+        self._control("get_tracking_status", ctypes.byref(status), _native.timeout(timeout_ms))
+        return status
+
+    @staticmethod
+    def _search_options(request, search_radius, max_candidates, map_id):
+        request.search_radius = search_radius
+        if not math.isfinite(request.search_radius) or request.search_radius < 0:
+            raise ValueError("search_radius must be finite and nonnegative")
+        request.max_candidates = _native.integer(max_candidates, "max_candidates", 0, 2**32-1)
+        request.map_id = _native.integer(map_id, "map_id", -2**31, 2**31-1)
+
+    def require_force_pose(self, pose, search_radius=0.0, max_candidates=0, map_id=-1,
+                           timeout_ms=5000):
+        """Submit a map-frame SE3 pose. Check get_tracking_status() for recovery completion."""
+        request = dt.ForcePoseRequest()
+        request.pose = _native.pose_se3(pose)
+        self._search_options(request, search_radius, max_candidates, map_id)
+        return self._control("require_force_pose", ctypes.byref(request), _native.timeout(timeout_ms))
+
+    def request_freeze_localization(self, freeze=True, timeout_ms=5000):
+        """Request a pause or ordinary resume. Observe data_provider.get_mapping_flags() for state changes."""
+        return self._control("request_freeze_localization", int(bool(freeze)), _native.timeout(timeout_ms))
+
+    def resume_localization(self, recovery=dt.RESUME_RECOVERY_LAST_POSE, pose=None,
+                            search_radius=0.0, max_candidates=0, map_id=-1, timeout_ms=5000):
+        """Resume at the last pose, force a pose, or relocalize using an optional search center.
+
+        Use RESUME_RECOVERY_LAST_POSE, RESUME_RECOVERY_FORCE_POSE or RESUME_RECOVERY_RELOCALIZE.
+        Supply a PoseSE3 or ((x, y, z), (qx, qy, qz, qw)) in map coordinates.
+        Force-pose recovery requires a known pose. Relocalization only uses it
+        as an initial search center. Radius is in meters. Zero radius and count
+        select device defaults. Negative map_id selects the map automatically.
+        """
+        if recovery not in (dt.RESUME_RECOVERY_LAST_POSE, dt.RESUME_RECOVERY_FORCE_POSE,
+                            dt.RESUME_RECOVERY_RELOCALIZE):
+            raise ValueError("Unknown recovery mode")
+        if pose is not None and recovery == dt.RESUME_RECOVERY_LAST_POSE:
+            raise ValueError("Choose force-pose or relocalization recovery to supply a pose")
+        if recovery == dt.RESUME_RECOVERY_FORCE_POSE and pose is None:
+            raise ValueError("Force-pose recovery requires a pose")
+        options = dt.ResumeOptions()
+        options.recovery = recovery
+        self._search_options(options, search_radius, max_candidates, map_id)
+        if pose is not None:
+            options.flags = dt.RESUME_OPTION_HAS_POSE
+            options.pose = _native.pose_se3(pose)
+        return self._control("resume_localization", ctypes.byref(options), _native.timeout(timeout_ms))
+
+    def resume_localization_with_pose(self, pose, timeout_ms=5000):
+        """Resume localization using an explicit map-frame SE3 pose."""
+        return self._control("resume_localization_with_pose", ctypes.byref(_native.pose_se3(pose)),
+                             _native.timeout(timeout_ms))

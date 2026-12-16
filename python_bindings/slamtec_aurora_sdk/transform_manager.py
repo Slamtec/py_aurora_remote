@@ -9,7 +9,7 @@
 #  *
 #  */
 """
-Transform manager for Aurora SDK 2.1.1.
+Transform manager for Aurora SDK.
 """
 
 import ctypes

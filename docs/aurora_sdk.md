@@ -157,9 +157,17 @@ Get the camera mask manager.
 
 Get the dashcam recorder manager.
 
+**persistence_map**
+
+Manage device-side map files, storage status and startup loading.
+
+**poi**
+
+Manage points of interest and observe device updates.
+
 #### Methods
 
-**create_session**(self)
+`create_session(self)`
 
 Convenience helper: Create SDK session.
 
@@ -169,128 +177,128 @@ This method is deprecated and should not be called manually.
 Raises:
     AuroraSDKError: If session is already created
 
-**connect**(self, device_info, connection_string)
+`connect(self, device_info=None, connection_string=None)`
 
 Convenience helper: Connect to an Aurora device.
 
 Args:
     device_info: Device info from discovery (preferred)
     connection_string: Direct connection string (fallback)
-    
+
 Raises:
     ConnectionError: If connection fails
     AuroraSDKError: If session not created or invalid parameters
 
-**disconnect**(self)
+`disconnect(self)`
 
 Convenience helper: Disconnect from current device.
 
-**is_connected**(self)
+`is_connected(self)`
 
 Convenience helper: Check if connected to a device.
 
 Returns:
     bool: True if connected, False otherwise
 
-**discover_devices**(self, timeout)
+`discover_devices(self, timeout=10.0)`
 
 Convenience helper: Discover Aurora devices on the network.
 
 Args:
     timeout: Discovery timeout in seconds
-    
+
 Returns:
     List of discovered device information dictionaries
 
-**get_version_info**(self)
+`get_version_info(self)`
 
 Convenience helper: Get SDK version information.
 
 Returns:
     dict containing version information
 
-**connect_and_start**(self, connection_string, auto_discover)
+`connect_and_start(self, connection_string=None, auto_discover=True)`
 
 Convenience method to create session and connect to device.
 
 Args:
     connection_string: Optional specific device to connect to
     auto_discover: If True, discover devices if connection_string not provided
-    
+
 Returns:
     bool: True if successfully connected
-    
+
 Raises:
     AuroraSDKError: If connection fails
 
-**get_device_status**(self)
+`get_device_status(self)`
 
 Get comprehensive device status information.
 
 Returns:
     dict: Device status including connection state, device info, etc.
 
-**quick_start_preview**(self, connection_string)
+`quick_start_preview(self, connection_string=None)`
 
 Quick start method for camera preview applications.
 
 Args:
     connection_string: Optional specific device to connect to
-    
+
 Returns:
     bool: True if successfully started
 
-**release**(self)
+`release(self)`
 
 Convenience helper: Release SDK session and cleanup resources.
 
 This method provides a simple way to cleanup the SDK session,
 disconnecting from the device if connected and releasing the session.
 
-**get_device_info**(self)
+`get_device_info(self)`
 
 Convenience helper: Get device information.
 
 Returns:
     Device information object
 
-**get_current_pose**(self, use_se3)
+`get_current_pose(self, use_se3=False)`
 
 Convenience helper: Get current device pose with timestamp.
 
 Args:
     use_se3: If True, return pose in SE3 format (position + quaternion)
             If False, return pose in Euler format (position + roll/pitch/yaw)
-            
+
 Returns:
     tuple: (position, rotation, timestamp_ns) where:
         - position: (x, y, z) coordinates in meters
-        - rotation: (qx, qy, qz, qw) quaternion if use_se3=True, 
+        - rotation: (qx, qy, qz, qw) quaternion if use_se3=True,
                    (roll, pitch, yaw) Euler angles if use_se3=False
         - timestamp_ns: timestamp in nanoseconds
 
-**get_tracking_frame**(self)
+`get_tracking_frame(self)`
 
 Convenience helper: Get tracking frame with images and keypoints.
 
 Returns:
     TrackingFrame object with left/right images and keypoints
 
-**get_camera_preview**(self)
+`get_camera_preview(self)`
 
 Convenience helper: Get camera preview images.
 
 Returns:
     tuple: (left_image, right_image) as ImageFrame objects
 
-**get_map_info**(self)
+`get_map_info(self)`
 
 Convenience helper: Get global mapping information.
 
 Returns:
     GlobalMappingInfo: Object containing map status, active map ID, map count, etc.
 
-**get_recent_lidar_scan**(self, max_points)
+`get_recent_lidar_scan(self, max_points=8192)`
 
 Convenience helper: Get recent LiDAR scan data.
 
@@ -300,25 +308,25 @@ Args:
 Returns:
     LidarScanData object with scan points and metadata
 
-**start_lidar_2d_map_preview**(self, resolution)
+`start_lidar_2d_map_preview(self, resolution=0.05)`
 
 Convenience helper: Start LIDAR 2D map preview generation.
 
 Args:
     resolution: Map resolution in meters per pixel (default: 0.05m = 5cm)
 
-**stop_lidar_2d_map_preview**(self)
+`stop_lidar_2d_map_preview(self)`
 
 Convenience helper: Stop LIDAR 2D map preview generation.
 
-**enable_map_data_syncing**(self, enable)
+`enable_map_data_syncing(self, enable)`
 
 Convenience helper: Enable/disable map data syncing.
 
 Args:
     enable: True to enable, False to disable
 
-**get_map_data**(self, map_ids, fetch_kf, fetch_mp, fetch_mapinfo, kf_fetch_flags, mp_fetch_flags)
+`get_map_data(self, map_ids=None, fetch_kf=True, fetch_mp=True, fetch_mapinfo=False, kf_fetch_flags=None, mp_fetch_flags=None)`
 
 Convenience helper: Get visual map data (map points and keyframes).
 
@@ -336,36 +344,36 @@ Args:
 Returns:
     dict: Dictionary containing 'map_points', 'keyframes', 'loop_closures', and 'map_info'
 
-**require_mapping_mode**(self, timeout_ms)
+`require_mapping_mode(self, timeout_ms=10000)`
 
 Convenience helper: Require device to enter mapping mode.
 
 Args:
     timeout_ms: Timeout in milliseconds
 
-**resync_map_data**(self, invalidate_cache)
+`resync_map_data(self, invalidate_cache=True)`
 
 Convenience helper: Force resync of map data.
 
 Args:
     invalidate_cache: Whether to invalidate cache
 
-**convert_quaternion_to_euler**(self, qx, qy, qz, qw)
+`convert_quaternion_to_euler(self, qx, qy, qz, qw)`
 
 Convert quaternion to Euler angles.
 
 Args:
     qx, qy, qz, qw: Quaternion components
-    
+
 Returns:
     tuple: (roll, pitch, yaw) in radians
-    
+
 Raises:
     AuroraSDKError: If conversion fails
 
 #### Special Methods
 
-**__init__**(self, listener, creation_flags)
+`__init__(self, listener=None, creation_flags=SESSION_FLAG_DEFAULT)`
 
 Initialize Aurora SDK with component-based architecture.
 
@@ -374,14 +382,14 @@ Args:
     creation_flags: Optional session creation flags such as
         SESSION_FLAG_NO_PREVIEW_IMAGE_SUBSCRIPTION.
 
-**__enter__**(self)
+`__enter__(self)`
 
 Context manager entry.
 
-**__exit__**(self, exc_type, exc_val, exc_tb)
+`__exit__(self, exc_type, exc_val, exc_tb)`
 
 Context manager exit with automatic cleanup.
 
-**__del__**(self)
+`__del__(self)`
 
 Destructor to ensure proper cleanup when object is garbage collected.

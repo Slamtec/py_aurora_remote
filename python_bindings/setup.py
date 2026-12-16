@@ -26,7 +26,7 @@ from setuptools import setup, find_packages
 
 def get_version():
     """Get version from cpp_sdk version.txt file."""
-    version_file = Path(__file__).parent.parent / "cpp_sdk" / "aurora_remote_public" / "version.txt"
+    version_file = Path(__file__).resolve().parent.parent / "cpp_sdk" / "aurora_remote_public" / "version.txt"
     if version_file.exists():
         with open(version_file, 'r') as f:
             lines = f.readlines()
@@ -59,7 +59,8 @@ Features:
 - Real-time pose data retrieval
 - Camera frame preview
 - LiDAR scan data access
-- Map visualization capabilities
+- Map visualization, device storage and points of interest
+- Tracking recovery, full-resolution images and paired depth/confidence frames
 - Pythonic API with context manager support
 
 Requirements:
@@ -70,7 +71,7 @@ Requirements:
 
 AUTHOR = "SLAMTEC Co., Ltd."
 AUTHOR_EMAIL = "support@slamtec.com"
-URL = "https://github.com/SLAMTEC/Aurora-Remote-Python-SDK"
+URL = "https://github.com/Slamtec/py_aurora_remote"
 
 
 def get_platform_info():
@@ -115,7 +116,7 @@ def get_native_lib_path():
 def check_native_library():
     """Check if the native library exists for the current platform."""
     lib_path = get_native_lib_path()
-    full_path = Path(__file__).parent / lib_path
+    full_path = Path(__file__).resolve().parent / lib_path
     
     if not full_path.exists():
         print(f"ERROR: Native library not found at: {full_path}")
@@ -135,7 +136,7 @@ def copy_native_libraries(target_platform=None):
                         If None, builds for current platform.
     """
     # Determine target directory within the package
-    package_dir = Path(__file__).parent / "slamtec_aurora_sdk"
+    package_dir = Path(__file__).resolve().parent / "slamtec_aurora_sdk"
     lib_dir = package_dir / "lib"
     
     # Clean and create lib directory
@@ -148,7 +149,7 @@ def copy_native_libraries(target_platform=None):
     init_file.write_text('"""\nNative library package for Aurora SDK.\nThis package contains platform-specific native libraries.\n"""\n')
     
     # Source directory for native libraries
-    cpp_lib_dir = Path(__file__).parent.parent / "cpp_sdk" / "aurora_remote_public" / "lib"
+    cpp_lib_dir = Path(__file__).resolve().parent.parent / "cpp_sdk" / "aurora_remote_public" / "lib"
     
     # Platform to library mapping
     platform_lib_mapping = {
@@ -201,7 +202,7 @@ def copy_native_libraries(target_platform=None):
 
 def get_supported_platforms():
     """Get list of supported platforms by checking available libraries."""
-    cpp_lib_dir = Path(__file__).parent.parent / "cpp_sdk" / "aurora_remote_public" / "lib"
+    cpp_lib_dir = Path(__file__).resolve().parent.parent / "cpp_sdk" / "aurora_remote_public" / "lib"
     platforms = []
     
     if not cpp_lib_dir.exists():
@@ -216,7 +217,7 @@ def get_supported_platforms():
 
 def read_requirements():
     """Read requirements from requirements.txt file."""
-    requirements_file = Path(__file__).parent / "requirements.txt"
+    requirements_file = Path(__file__).resolve().parent / "requirements.txt"
     if requirements_file.exists():
         with open(requirements_file, 'r') as f:
             return [line.strip() for line in f if line.strip() and not line.startswith('#')]
@@ -255,7 +256,7 @@ if __name__ == "__main__":
         print(f"Building platform-specific package for target: {target_platform}")
         
         # Validate target platform exists
-        cpp_lib_dir = Path(__file__).parent.parent / "cpp_sdk" / "aurora_remote_public" / "lib"
+        cpp_lib_dir = Path(__file__).resolve().parent.parent / "cpp_sdk" / "aurora_remote_public" / "lib"
         if not (cpp_lib_dir / target_platform).exists():
             print(f"Error: Target platform {target_platform} not found in {cpp_lib_dir}")
             print(f"Available platforms: {get_supported_platforms()}")
@@ -263,7 +264,8 @@ if __name__ == "__main__":
     else:
         # Building for current platform
         system, arch = get_platform_info()
-        package_name = f"{PACKAGE_NAME}-{system}-{arch}"
+        suffix = system if system == "win64" else f"{system}-{arch.replace('_', '-')}"
+        package_name = f"{PACKAGE_NAME}-{suffix}"
         print(f"Building platform-specific package for current platform: {system} {arch}")
         
         # Check for native library before proceeding
@@ -345,8 +347,8 @@ if __name__ == "__main__":
         # Project URLs
         project_urls={
             "Documentation": "https://www.slamtec.com/cn/Support#aurora",
-            "Source": "https://github.com/SLAMTEC/Aurora-Remote-Python-SDK",
-            "Tracker": "https://github.com/SLAMTEC/Aurora-Remote-Python-SDK/issues",
+            "Source": "https://github.com/Slamtec/py_aurora_remote",
+            "Tracker": "https://github.com/Slamtec/py_aurora_remote/issues",
         },
         
         # Zip safety
@@ -363,9 +365,9 @@ if __name__ == "__main__":
         print(f"Platform: {system} {arch}")
     print()
     print("To install the built package:")
-    print(f"  pip install dist/{package_name}-{VERSION}-py3-none-any.whl")
+    print(f"  pip install dist/{package_name.replace('-', '_')}-{VERSION}-py3-none-any.whl")
     print()
-    print("Available examples in python_bindings/examples/:")
+    print("Available examples in examples/:")
     print("  python simple_pose.py [device_ip]")
     print("  python camera_preview.py [device_ip]")
     print("  python semantic_segmentation.py --device [device_ip]")

@@ -17,6 +17,7 @@ Handles VSLAM map storage operations (save/load) using async sessions.
 import ctypes
 import threading
 import time
+from . import _native, data_types as dt
 from .c_bindings import get_c_bindings
 from .exceptions import AuroraSDKError, ConnectionError
 from .data_types import (
@@ -127,8 +128,6 @@ class MapManager:
         callback_func = MapStorageSessionResultCallback(internal_callback)
         callback_user_data = None
         
-        self._session_callback = callback_func  # Keep reference to prevent GC
-        
         try:
             error_code = self._c_bindings.lib.slamtec_aurora_sdk_mapmanager_start_storage_session(
                 self._controller.session_handle,
@@ -140,13 +139,16 @@ class MapManager:
             
             if error_code != ERRORCODE_OK:
                 raise AuroraSDKError(f"Failed to start download session, error code: {error_code}")
+            # A rejected start must not discard the callback of an active transfer.
+            self._session_callback = callback_func
             
             return True
             
         except Exception as e:
             raise AuroraSDKError(f"Failed to start download session: {e}")
     
-    def start_upload_session(self, map_file_path, callback=None, user_data=None):
+    def start_upload_session(self, map_file_path, callback=None, user_data=None, *,
+                             pause_during_load=False, resume_pose=None):
         """
         Start uploading a map from local file to the Aurora device.
         
@@ -155,6 +157,9 @@ class MapManager:
         to block until finished.
         
         Args:
+            pause_during_load (bool): Pause localization during load and resume at session end.
+                Firmware without load options may ignore both keyword-only arguments.
+            resume_pose: Optional PoseSE3 or (position, quaternion) in the uploaded map.
             map_file_path (str): Local file path of map to upload
             callback (callable, optional): Callback function called when complete.
                                          Signature: callback(user_data, is_ok)
@@ -170,6 +175,13 @@ class MapManager:
         self._ensure_connected()
         self._ensure_c_bindings()
         
+        options = dt.MapStorageSessionOptions()
+        if pause_during_load:
+            options.load.flags |= dt.MAPSTORAGE_SESSION_OPTION_PAUSE_DURING_LOADING
+        if resume_pose is not None:
+            options.load.flags |= dt.MAPSTORAGE_SESSION_OPTION_HAS_RESUME_POSE
+            options.load.resume_pose_twb = _native.pose_se3(resume_pose)
+
         # Reset session state
         with self._result_lock:
             self._session_result = None
@@ -188,19 +200,22 @@ class MapManager:
         callback_func = MapStorageSessionResultCallback(internal_callback)
         callback_user_data = None
         
-        self._session_callback = callback_func  # Keep reference to prevent GC
-        
         try:
-            error_code = self._c_bindings.lib.slamtec_aurora_sdk_mapmanager_start_storage_session(
-                self._controller.session_handle,
-                map_file_path.encode('utf-8'),
-                SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_TYPE_UPLOAD,
-                callback_func,
-                callback_user_data
-            )
-            
+            lib = self._c_bindings.lib
+            handle = self._controller.session_handle
+            path = map_file_path.encode("utf-8")
+            upload = SLAMTEC_AURORA_SDK_MAPSTORAGE_SESSION_TYPE_UPLOAD
+            if options.load.flags:
+                error_code = lib.slamtec_aurora_sdk_mapmanager_start_storage_session_ex(
+                    handle, path, upload, ctypes.byref(options), callback_func, callback_user_data)
+            else:
+                error_code = lib.slamtec_aurora_sdk_mapmanager_start_storage_session(
+                    handle, path, upload, callback_func, callback_user_data)
+
             if error_code != ERRORCODE_OK:
                 raise AuroraSDKError(f"Failed to start upload session, error code: {error_code}")
+            # A rejected start must not discard the callback of an active transfer.
+            self._session_callback = callback_func
             
             return True
             
@@ -360,7 +375,8 @@ class MapManager:
         
         return self.wait_for_completion(timeout_seconds, progress_callback)
     
-    def upload_map(self, map_file_path, timeout_seconds=None, progress_callback=None):
+    def upload_map(self, map_file_path, timeout_seconds=None, progress_callback=None, *,
+                   pause_during_load=False, resume_pose=None):
         """
         Upload a map from local file to Aurora device (blocking).
         
@@ -368,6 +384,9 @@ class MapManager:
         for completion.
         
         Args:
+            pause_during_load (bool): Pause localization during load and resume at session end.
+                Firmware without load options may ignore both keyword-only arguments.
+            resume_pose: Optional PoseSE3 or (position, quaternion) in the uploaded map.
             map_file_path (str): Local file path of map to upload
             timeout_seconds (float, optional): Maximum time to wait
             progress_callback (callable, optional): Progress callback function
@@ -380,7 +399,8 @@ class MapManager:
             AuroraSDKError: If upload failed
             TimeoutError: If timeout exceeded
         """
-        if not self.start_upload_session(map_file_path):
+        if not self.start_upload_session(map_file_path, pause_during_load=pause_during_load,
+                                         resume_pose=resume_pose):
             return False
         
         return self.wait_for_completion(timeout_seconds, progress_callback)
