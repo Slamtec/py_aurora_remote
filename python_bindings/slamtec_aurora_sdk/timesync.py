@@ -9,7 +9,7 @@
 #  *
 #  */
 """
-Standalone time synchronization client for Aurora SDK 2.1.1.
+Standalone time synchronization client for Aurora SDK.
 """
 
 import ctypes

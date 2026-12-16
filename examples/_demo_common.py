@@ -13,6 +13,7 @@
 Shared helpers for Aurora Python SDK examples.
 """
 
+from contextlib import contextmanager, ExitStack
 import ipaddress
 import os
 import sys
@@ -122,3 +123,18 @@ def format_pose(pose):
             position[0], position[1], position[2], rotation[0], rotation[1], rotation[2], rotation[3]
         )
     )
+
+
+@contextmanager
+def temporary_image_streams(controller, *kinds):
+    """Restore the previous subscriptions even if reading a frame fails."""
+    def set_stream(kind, enabled):
+        if not controller.set_enhanced_imaging_subscription(kind, enabled):
+            raise RuntimeError("Cannot change subscription for image stream {}".format(kind))
+
+    with ExitStack() as cleanup:
+        for kind in kinds:
+            if not controller.is_enhanced_imaging_subscribed(kind):
+                set_stream(kind, True)
+                cleanup.callback(set_stream, kind, False)
+        yield

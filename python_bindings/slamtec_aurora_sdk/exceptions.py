@@ -54,9 +54,9 @@ class ConnectionLostError(AuroraSDKError):
 def error_code_to_exception(error_code, message):
     """Convert error code to appropriate exception."""
     from .data_types import (
-        ERRORCODE_OK, ERRORCODE_FAILED, ERRORCODE_NOT_READY,
+        ERRORCODE_OK, ERRORCODE_NOT_READY,
         ERRORCODE_INVALID_ARGUMENT, ERRORCODE_TIMEOUT,
-        ERRORCODE_NOT_SUPPORTED, ERRORCODE_CONNECTION_LOST
+        ERRORCODE_NOT_SUPPORTED
     )
     
     if error_code == ERRORCODE_OK:
@@ -69,7 +69,5 @@ def error_code_to_exception(error_code, message):
         return TimeoutError(message, error_code)
     elif error_code == ERRORCODE_NOT_SUPPORTED:
         return NotSupportedError(message, error_code)
-    elif error_code == ERRORCODE_CONNECTION_LOST:
-        return ConnectionLostError(message, error_code)
     else:
         return AuroraSDKError(message, error_code)

@@ -1,6 +1,6 @@
 # dashcam_recorder
 
-Dashcam recorder management for Aurora SDK 2.1.1.
+Dashcam recorder management for Aurora SDK.
 
 ## Import
 
@@ -22,27 +22,27 @@ Wrapper around a dashcam storage info handle.
 
 #### Methods
 
-**is_valid**(self)
+`is_valid(self)`
 
-**close**(self)
+`close(self)`
 
-**has_storage_status**(self)
+`has_storage_status(self)`
 
-**get_storage_status**(self)
+`get_storage_status(self)`
 
-**get_session_count**(self)
+`get_session_count(self)`
 
-**get_session**(self, index)
+`get_session(self, index)`
 
-**has_current_session**(self)
+`has_current_session(self)`
 
-**get_current_session**(self)
+`get_current_session(self)`
 
 #### Special Methods
 
-**__init__**(self, handle, c_bindings)
+`__init__(self, handle, c_bindings=None)`
 
-**__del__**(self)
+`__del__(self)`
 
 ### DashcamRecorderManager
 
@@ -50,16 +50,16 @@ Monitor and control the device dashcam recorder.
 
 #### Methods
 
-**get_status**(self, timeout_ms)
+`get_status(self, timeout_ms=5000)`
 
-**get_storage_info**(self, timeout_ms)
+`get_storage_info(self, timeout_ms=5000)`
 
-**set_enable**(self, enable, timeout_ms)
+`set_enable(self, enable, timeout_ms=5000)`
 
-**set_size_limit**(self, size_limit_gb, timeout_ms)
+`set_size_limit(self, size_limit_gb, timeout_ms=5000)`
 
-**invalidate_sessions**(self, timeout_ms)
+`invalidate_sessions(self, timeout_ms=10000)`
 
 #### Special Methods
 
-**__init__**(self, controller, c_bindings)
+`__init__(self, controller, c_bindings=None)`

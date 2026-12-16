@@ -17,9 +17,9 @@
         .nav { background: #34495e; color: white; padding: 10px 0; margin: -40px -40px 40px -40px; border-radius: 8px 8px 0 0; }
         .nav ul { list-style: none; padding: 0 20px; margin: 0; }
         .nav li { display: inline-block; margin-right: 20px; }
-        .nav a { color: #3498db; text-decoration: none; }
+        .nav a { color: white; text-decoration: none; }
         .nav a:hover { text-decoration: underline; }
-        .signature { background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
+        .signature { overflow-wrap: anywhere; background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
         .docstring { margin: 15px 0; }
         .back-to-top { position: fixed; bottom: 20px; right: 20px; background: #3498db; color: white; padding: 10px; border-radius: 50%; text-decoration: none; }
     </style>
@@ -29,7 +29,26 @@
         <nav class="nav">
             <ul>
                 <li><a href="index.html">Home</a></li>
-                <li><a href="aurora_sdk.html">aurora_sdk</a></li>\n<li><a href="c_bindings.html">c_bindings</a></li>\n<li><a href="camera_mask.html">camera_mask</a></li>\n<li><a href="controller.html">controller</a></li>\n<li><a href="dashcam_recorder.html">dashcam_recorder</a></li>\n<li><a href="data_provider.html">data_provider</a></li>\n<li><a href="data_recorder.html">data_recorder</a></li>\n<li><a href="data_types.html">data_types</a></li>\n<li><a href="enhanced_imaging.html">enhanced_imaging</a></li>\n<li><a href="exceptions.html">exceptions</a></li>\n<li><a href="floor_detector.html">floor_detector</a></li>\n<li><a href="lidar_2d_map_builder.html">lidar_2d_map_builder</a></li>\n<li><a href="listener.html">listener</a></li>\n<li><a href="map_manager.html">map_manager</a></li>\n<li><a href="persistent_config.html">persistent_config</a></li>\n<li><a href="timesync.html">timesync</a></li>\n<li><a href="transform_manager.html">transform_manager</a></li>\n<li><a href="utils.html">utils</a></li>
+                <li><a href="aurora_sdk.html">aurora_sdk</a></li>
+<li><a href="c_bindings.html">c_bindings</a></li>
+<li><a href="camera_mask.html">camera_mask</a></li>
+<li><a href="controller.html">controller</a></li>
+<li><a href="dashcam_recorder.html">dashcam_recorder</a></li>
+<li><a href="data_provider.html">data_provider</a></li>
+<li><a href="data_recorder.html">data_recorder</a></li>
+<li><a href="data_types.html">data_types</a></li>
+<li><a href="enhanced_imaging.html">enhanced_imaging</a></li>
+<li><a href="exceptions.html">exceptions</a></li>
+<li><a href="floor_detector.html">floor_detector</a></li>
+<li><a href="lidar_2d_map_builder.html">lidar_2d_map_builder</a></li>
+<li><a href="listener.html">listener</a></li>
+<li><a href="map_manager.html">map_manager</a></li>
+<li><a href="persistence_map.html">persistence_map</a></li>
+<li><a href="persistent_config.html">persistent_config</a></li>
+<li><a href="poi.html">poi</a></li>
+<li><a href="timesync.html">timesync</a></li>
+<li><a href="transform_manager.html">transform_manager</a></li>
+<li><a href="utils.html">utils</a></li>
             </ul>
         </nav>
         <h1>controller</h1>
@@ -37,16 +56,19 @@
 <h2>Classes</h2>
 <h3>Controller</h3>
 <div class='docstring'>Controller component for Aurora SDK.<br><br>Responsible for:<br>- Device discovery and connection management<br>- Session lifecycle (create, release)<br>- Device control operations (reset, reboot, etc.)<br>- Configuration management</div>
+<h4>Properties</h4>
+<div class='signature'><code>session_handle</code></div>
+<div class='docstring'>Get the session handle for use by other components.</div>
 <h4>Methods</h4>
 <div class='signature'><code>get_version_info(self)</code></div>
 <div class='docstring'>Get SDK version information.<br><br>Returns:<br>    dict containing version information</div>
-<div class='signature'><code>create_session(self, listener, creation_flags)</code></div>
+<div class='signature'><code>create_session(self, listener=None, creation_flags=SESSION_FLAG_DEFAULT)</code></div>
 <div class='docstring'>Create SDK session.<br><br>Args:<br>    listener: Optional SDKListener instance for async callbacks<br>    creation_flags: Session creation flags bitmask<br><br>Raises:<br>    AuroraSDKError: If session creation fails</div>
 <div class='signature'><code>release_session(self)</code></div>
 <div class='docstring'>Release SDK session.</div>
-<div class='signature'><code>discover_devices(self, timeout)</code></div>
+<div class='signature'><code>discover_devices(self, timeout=10.0)</code></div>
 <div class='docstring'>Discover Aurora devices on the network.<br><br>Args:<br>    timeout: Discovery timeout in seconds<br>    <br>Returns:<br>    List of discovered device information dictionaries<br>    <br>Raises:<br>    AuroraSDKError: If discovery fails</div>
-<div class='signature'><code>connect(self, device_info, connection_string)</code></div>
+<div class='signature'><code>connect(self, device_info=None, connection_string=None)</code></div>
 <div class='docstring'>Connect to an Aurora device.<br><br>Args:<br>    device_info: Device info from discovery (preferred)<br>    connection_string: Direct connection string (fallback)<br>    <br>Raises:<br>    ConnectionError: If connection fails<br>    AuroraSDKError: If session not created or invalid parameters</div>
 <div class='signature'><code>disconnect(self)</code></div>
 <div class='docstring'>Disconnect from current device.</div>
@@ -58,37 +80,37 @@
 <div class='docstring'>Enable/disable raw data subscription for better image quality.<br><br>Args:<br>    enable: True to enable, False to disable<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
 <div class='signature'><code>reset_device(self)</code></div>
 <div class='docstring'>Reset the connected device.<br><br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If reset fails</div>
-<div class='signature'><code>request_power_operation(self, operation, timeout_ms)</code></div>
+<div class='signature'><code>request_power_operation(self, operation, timeout_ms=5000)</code></div>
 <div class='docstring'>Request a power operation on the connected device.<br><br>Args:<br>    operation: Power operation enum value<br>    timeout_ms: Timeout in milliseconds<br><br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If the operation fails</div>
-<div class='signature'><code>reboot_device(self, timeout_ms)</code></div>
+<div class='signature'><code>reboot_device(self, timeout_ms=5000)</code></div>
 <div class='docstring'>Request a device reboot.</div>
-<div class='signature'><code>shutdown_device(self, timeout_ms)</code></div>
+<div class='signature'><code>shutdown_device(self, timeout_ms=5000)</code></div>
 <div class='docstring'>Request a device shutdown.</div>
 <div class='signature'><code>enable_map_data_syncing(self, enable)</code></div>
 <div class='docstring'>Enable/disable map data syncing.<br><br>Args:<br>    enable: True to enable, False to disable<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
-<div class='signature'><code>require_mapping_mode(self, timeout_ms)</code></div>
+<div class='signature'><code>require_mapping_mode(self, timeout_ms=10000)</code></div>
 <div class='docstring'>Require device to enter mapping mode.<br><br>Args:<br>    timeout_ms: Timeout in milliseconds<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
-<div class='signature'><code>resync_map_data(self, invalidate_cache)</code></div>
+<div class='signature'><code>resync_map_data(self, invalidate_cache=True)</code></div>
 <div class='docstring'>Force resync of map data.<br><br>Args:<br>    invalidate_cache: Whether to invalidate cache<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
 <div class='signature'><code>set_enhanced_imaging_subscription(self, enhanced_image_type, enable)</code></div>
-<div class='docstring'>Set enhanced imaging subscription for specific image type.<br><br>Args:<br>    enhanced_image_type (int): Type of enhanced image (0: depth, 1: semantic segmentation)<br>    enable (bool): True to enable, False to disable<br>    <br>Returns:<br>    bool: True if successful, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
+<div class='docstring'>Set enhanced imaging subscription for specific image type.<br><br>Args:<br>    enhanced_image_type (int): Depth (1), semantic segmentation (2) or depth confidence (3)<br>    enable (bool): True to enable, False to disable<br>    <br>Returns:<br>    bool: True if successful, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
 <div class='signature'><code>is_enhanced_imaging_subscribed(self, enhanced_image_type)</code></div>
-<div class='docstring'>Check if enhanced imaging is subscribed for specific image type.<br><br>Args:<br>    enhanced_image_type (int): Type of enhanced image (0: depth, 1: semantic segmentation)<br>    <br>Returns:<br>    bool: True if subscribed, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
-<div class='signature'><code>require_semantic_segmentation_alternative_model(self, use_alternative_model, timeout_ms)</code></div>
+<div class='docstring'>Check if enhanced imaging is subscribed for specific image type.<br><br>Args:<br>    enhanced_image_type (int): Depth (1), semantic segmentation (2) or depth confidence (3)<br>    <br>Returns:<br>    bool: True if subscribed, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
+<div class='signature'><code>require_semantic_segmentation_alternative_model(self, use_alternative_model, timeout_ms=5000)</code></div>
 <div class='docstring'>Require semantic segmentation to use alternative model.<br><br>Args:<br>    use_alternative_model (bool): True to use alternative model, False for default<br>    timeout_ms (int): Timeout in milliseconds<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
-<div class='signature'><code>require_relocalization(self, timeout_ms)</code></div>
+<div class='signature'><code>require_relocalization(self, timeout_ms=5000)</code></div>
 <div class='docstring'>Require the device to perform relocalization.<br><br>This method tells the Aurora device to perform relocalization to determine<br>its position within a previously built map. The device will use its current<br>sensor readings to match against the existing map.<br><br>Args:<br>    timeout_ms (int): Timeout in milliseconds (default: 5000)<br>    <br>Returns:<br>    bool: True if relocalization was successful, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If relocalization operation fails</div>
 <div class='signature'><code>cancel_relocalization(self)</code></div>
 <div class='docstring'>Cancel an ongoing relocalization operation.<br><br>Returns:<br>    bool: True if cancellation was successful, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If cancellation operation fails</div>
-<div class='signature'><code>require_local_relocalization(self, center_pose, search_radius, timeout_ms)</code></div>
+<div class='signature'><code>require_local_relocalization(self, center_pose, search_radius, timeout_ms=5000)</code></div>
 <div class='docstring'>Require the device to perform local relocalization within a specified area.<br><br>This method is more efficient than global relocalization as it searches<br>only within a limited area around the specified center pose.<br><br>Args:<br>    center_pose: Center pose for the search area. Can be:<br>        - PoseSE3 object<br>        - Tuple of (position, quaternion) where:<br>          * position is (x, y, z)<br>          * quaternion is (qx, qy, qz, qw)<br>    search_radius (float): Search radius in meters<br>    timeout_ms (int): Timeout in milliseconds (default: 5000)<br><br>Returns:<br>    bool: True if relocalization was successful, False otherwise<br><br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If local relocalization operation fails<br><br>Example:<br>    center = ((1.0, 2.0, 0.0), (0.0, 0.0, 0.0, 1.0))<br>    sdk.controller.require_local_relocalization(center, search_radius=5.0)</div>
-<div class='signature'><code>require_local_map_merge(self, center_pose, search_radius, timeout_ms)</code></div>
+<div class='signature'><code>require_local_map_merge(self, center_pose, search_radius, timeout_ms=5000)</code></div>
 <div class='docstring'>Require the device to perform local map merge within a specified area.<br><br>This merges map segments within a specified area around the center pose.<br><br>Args:<br>    center_pose: Center pose for the merge area. Can be:<br>        - PoseSE3 object<br>        - Tuple of (position, quaternion) where:<br>          * position is (x, y, z)<br>          * quaternion is (qx, qy, qz, qw)<br>    search_radius (float): Search radius in meters<br>    timeout_ms (int): Timeout in milliseconds (default: 5000)<br><br>Returns:<br>    bool: True if map merge was successful, False otherwise<br><br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If local map merge operation fails<br><br>Example:<br>    center = ((1.0, 2.0, 0.0), (0.0, 0.0, 0.0, 1.0))<br>    sdk.controller.require_local_map_merge(center, search_radius=5.0)</div>
-<div class='signature'><code>get_last_relocalization_status(self, timeout_ms)</code></div>
-<div class='docstring'>Get the last relocalization status from the device.<br><br>Args:<br>    timeout_ms (int): Timeout in milliseconds (default: 1000)<br><br>Returns:<br>    int: Relocalization status value:<br>        - DEVICE_RELOCALIZATION_STATUS_NONE (0)<br>        - DEVICE_RELOCALIZATION_STATUS_IN_PROGRESS (1)<br>        - DEVICE_RELOCALIZATION_STATUS_SUCCEED (2)<br>        - DEVICE_RELOCALIZATION_STATUS_FAILED (3)<br><br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to query relocalization status<br><br>Example:<br>    from slamtec_aurora_sdk.data_types import DEVICE_RELOCALIZATION_STATUS_SUCCEED<br>    status = sdk.controller.get_last_relocalization_status()<br>    if status == DEVICE_RELOCALIZATION_STATUS_SUCCEED:<br>        print("Relocalization succeeded!")</div>
-<div class='signature'><code>require_map_reset(self, timeout_ms)</code></div>
+<div class='signature'><code>get_last_relocalization_status(self, timeout_ms=1000)</code></div>
+<div class='docstring'>Get the last relocalization status from the device.<br><br>Args:<br>    timeout_ms (int): Timeout in milliseconds (default: 1000)<br><br>Returns:<br>    int: Relocalization status value:<br>        - DEVICE_RELOCALIZATION_STATUS_NONE (0)<br>        - DEVICE_RELOCALIZATION_STATUS_IN_PROGRESS (1)<br>        - DEVICE_RELOCALIZATION_STATUS_SUCCEED (2)<br>        - DEVICE_RELOCALIZATION_STATUS_FAILED (3)<br><br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to query relocalization status<br><br>Example:<br>    from slamtec_aurora_sdk.data_types import DEVICE_RELOCALIZATION_STATUS_SUCCEED<br>    status = sdk.controller.get_last_relocalization_status()<br>    if status == DEVICE_RELOCALIZATION_STATUS_SUCCEED:<br>        print(&quot;Relocalization succeeded!&quot;)</div>
+<div class='signature'><code>require_map_reset(self, timeout_ms=10000)</code></div>
 <div class='docstring'>Require the device to reset its map.<br><br>This will clear the current SLAM map and start mapping from scratch.<br><br>Args:<br>    timeout_ms (int): Timeout in milliseconds (default: 10000)<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If map reset operation fails</div>
-<div class='signature'><code>require_pure_localization_mode(self, timeout_ms)</code></div>
+<div class='signature'><code>require_pure_localization_mode(self, timeout_ms=10000)</code></div>
 <div class='docstring'>Require the device to enter pure localization mode.<br><br>In this mode, the device will not add new features to the map but will<br>only use existing map features for localization.<br><br>Args:<br>    timeout_ms (int): Timeout in milliseconds (default: 10000)<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If mode switch operation fails</div>
 <div class='signature'><code>is_device_connection_alive(self)</code></div>
 <div class='docstring'>Check if the device connection is alive and healthy.<br><br>Returns:<br>    bool: True if connection is alive, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device</div>
@@ -96,11 +118,11 @@
 <div class='docstring'>Check if raw data subscription is active.<br><br>Returns:<br>    bool: True if raw data is subscribed, False otherwise<br>    <br>Raises:<br>    ConnectionError: If not connected to a device</div>
 <div class='signature'><code>set_low_rate_mode(self, enable)</code></div>
 <div class='docstring'>Enable/disable low rate mode for bandwidth management.<br><br>Args:<br>    enable (bool): True to enable low rate mode, False to disable<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
-<div class='signature'><code>set_loop_closure(self, enable, timeout_ms)</code></div>
+<div class='signature'><code>set_loop_closure(self, enable, timeout_ms=5000)</code></div>
 <div class='docstring'>Enable/disable loop closure detection.<br><br>Args:<br>    enable (bool): True to enable loop closure, False to disable<br>    timeout_ms (int): Timeout in milliseconds (default: 5000)<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If operation fails</div>
-<div class='signature'><code>force_map_global_optimization(self, timeout_ms)</code></div>
+<div class='signature'><code>force_map_global_optimization(self, timeout_ms=30000)</code></div>
 <div class='docstring'>Force global map optimization.<br><br>Args:<br>    timeout_ms (int): Timeout in milliseconds (default: 30000)<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If optimization fails</div>
-<div class='signature'><code>send_custom_command(self, command_id, data, timeout_ms)</code></div>
+<div class='signature'><code>send_custom_command(self, command_id, data=None, timeout_ms=5000)</code></div>
 <div class='docstring'>Send custom command to device.<br><br>Args:<br>    command_id (int): Command ID (uint64)<br>    data (bytes or str, optional): Command data<br>    timeout_ms (int): Timeout in milliseconds (default: 5000)<br>    <br>Returns:<br>    bytes: Response data from device<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If command fails</div>
 <div class='signature'><code>set_keyframe_fetch_flags(self, flags)</code></div>
 <div class='docstring'>Set keyframe fetch flags to control what data is fetched.<br><br>Args:<br>    flags (int): Fetch flags (e.g. SLAMTEC_AURORA_SDK_KEYFRAME_FETCH_FLAG_RELATED_MP)<br>    <br>Raises:<br>    ConnectionError: If not connected to a device</div>
@@ -110,6 +132,22 @@
 <div class='docstring'>Set map point fetch flags to control what data is fetched.<br><br>Args:<br>    flags (int): Fetch flags<br>    <br>Raises:<br>    ConnectionError: If not connected to a device</div>
 <div class='signature'><code>get_map_point_fetch_flags(self)</code></div>
 <div class='docstring'>Get current map point fetch flags.<br><br>Returns:<br>    int: Current fetch flags<br>    <br>Raises:<br>    ConnectionError: If not connected to a device</div>
+<div class='signature'><code>set_fullres_image_subscription(self, enable)</code></div>
+<div class='docstring'>Subscribe to full-resolution stereo images. Disable after use to free bandwidth.</div>
+<div class='signature'><code>set_stereo_depth_precision_mode(self, enable, timeout_ms=5000)</code></div>
+<div class='docstring'>Change the device-wide depth precision mode on supported models.</div>
+<div class='signature'><code>set_stereo_depth_confidence_threshold(self, threshold, timeout_ms=5000)</code></div>
+<div class='docstring'>Set the device-wide stereo confidence threshold (0 to 255 inclusive).</div>
+<div class='signature'><code>get_tracking_status(self, timeout_ms=5000)</code></div>
+<div class='docstring'>Return TrackingStatusDesc with working state, map ID and pose recovery status.</div>
+<div class='signature'><code>require_force_pose(self, pose, search_radius=0.0, max_candidates=0, map_id=-1, timeout_ms=5000)</code></div>
+<div class='docstring'>Submit a map-frame SE3 pose. Check get_tracking_status() for recovery completion.</div>
+<div class='signature'><code>request_freeze_localization(self, freeze=True, timeout_ms=5000)</code></div>
+<div class='docstring'>Request a pause or ordinary resume. Observe data_provider.get_mapping_flags() for state changes.</div>
+<div class='signature'><code>resume_localization(self, recovery=dt.RESUME_RECOVERY_LAST_POSE, pose=None, search_radius=0.0, max_candidates=0, map_id=-1, timeout_ms=5000)</code></div>
+<div class='docstring'>Resume at the last pose, force a pose, or relocalize using an optional search center.<br><br>Use RESUME_RECOVERY_LAST_POSE, RESUME_RECOVERY_FORCE_POSE or RESUME_RECOVERY_RELOCALIZE.<br>Supply a PoseSE3 or ((x, y, z), (qx, qy, qz, qw)) in map coordinates.<br>Force-pose recovery requires a known pose. Relocalization only uses it<br>as an initial search center. Radius is in meters. Zero radius and count<br>select device defaults. Negative map_id selects the map automatically.</div>
+<div class='signature'><code>resume_localization_with_pose(self, pose, timeout_ms=5000)</code></div>
+<div class='docstring'>Resume localization using an explicit map-frame SE3 pose.</div>
         <a href="#" class="back-to-top">↑</a>
     </div>
 </body>

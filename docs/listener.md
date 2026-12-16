@@ -28,58 +28,54 @@ Return the native listener structure kept alive by this instance.
 
 #### Methods
 
-**on_tracking_data**(self, tracking_frame)
+`on_tracking_data(self, tracking_frame)`
 
 Receive tracking frame updates.
 
-**on_raw_image_data**(self, timestamp_ns, left_image, right_image)
+`on_raw_image_data(self, timestamp_ns, left_image, right_image)`
 
 Receive raw stereo image data.
 
-**on_pose_augmentation_result**(self, timestamp_ns, mode, pose)
+`on_pose_augmentation_result(self, timestamp_ns, mode, pose)`
 
 Receive augmented pose updates.
 
-**on_imu_data**(self, imu_buffer)
+`on_imu_data(self, imu_buffer)`
 
 Receive IMU samples.
 
-**on_mapping_flags**(self, flags)
+`on_mapping_flags(self, flags)`
 
 Receive mapping flag updates.
 
-**on_device_status**(self, timestamp_ns, status)
+`on_device_status(self, timestamp_ns, status)`
 
 Receive device status enum updates.
 
-**on_lidar_scan**(self, scan_data)
+`on_lidar_scan(self, scan_data)`
 
 Receive single-layer LiDAR scans.
 
-**on_camera_preview_image**(self, timestamp_ns, left_image, right_image)
+`on_camera_preview_image(self, timestamp_ns, left_image, right_image)`
 
 Receive camera preview frames.
 
-**on_connection_status**(self, status)
+`on_connection_status(self, status)`
 
 Receive connection status updates.
 
-**on_depth_camera_data_arrived**(self, timestamp_ns)
+`on_depth_camera_data_arrived(self, timestamp_ns)`
 
 Receive depth camera availability notifications.
 
-**on_semantic_segmentation_data_arrived**(self, timestamp_ns)
+`on_semantic_segmentation_data_arrived(self, timestamp_ns)`
 
 Receive semantic segmentation availability notifications.
 
-**on_pose_covariance**(self, timestamp_ns, covariance)
+`on_pose_covariance(self, timestamp_ns, covariance)`
 
 Receive pose covariance updates.
 
 #### Special Methods
 
-**__init__**(self)
-
-## Functions
-
-**_copy_struct**(source)
+`__init__(self)`

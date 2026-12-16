@@ -9,7 +9,7 @@
 #  *
 #  */
 """
-Dashcam recorder management for Aurora SDK 2.1.1.
+Dashcam recorder management for Aurora SDK.
 """
 
 import ctypes

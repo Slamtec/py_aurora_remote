@@ -24,12 +24,13 @@ import sys
 import shutil
 import subprocess
 import argparse
+import tempfile
 from pathlib import Path
 
 
 def get_project_root():
     """Get the project root directory."""
-    return Path(__file__).parent.parent
+    return Path(__file__).resolve().parent.parent
 
 
 def get_version():
@@ -42,7 +43,7 @@ def get_version():
             if len(lines) >= 4:
                 version_line = lines[3].strip()
                 # Extract version number (e.g., "2.0.0-alpha" -> "2.0.0a0")
-                version = version_line.replace('-alpha', 'a0').replace('-beta', 'b0').replace('-rc', 'rc')
+                version = version_line.replace('-alpha', 'a0').replace('-beta', 'b0').replace('-rc', 'rc').replace('-rtm', '')
                 return version
     return "1.0.0"  # fallback version
 
@@ -117,289 +118,84 @@ def build_package(target_platforms=None, clean=False):
     if target_platforms is None:
         target_platforms = [None]  # None means current platform
     
-    all_builds_successful = True
-    
-    for target_platform in target_platforms:
-        print(f"\n{'='*60}")
-        if target_platform:
-            print(f"Building for platform: {target_platform}")
-        else:
-            print("Building for current platform")
-        print(f"{'='*60}")
-        
-        # Clean lib directory before each build
-        lib_dir = python_bindings_dir / "slamtec_aurora_sdk" / "lib"
-        if lib_dir.exists():
-            shutil.rmtree(lib_dir)
-        
-        # Try multiple build approaches to work around permission issues
-        build_approaches = [
-            # Approach 1: Build in temp directory (most reliable for our use case)
-            {
-                "name": "build in temp directory",
-                "cmd": [sys.executable, "setup.py", "build", "--build-base", f"/tmp/aurora_build_{target_platform or 'current'}", "bdist_wheel"],
-                "use_env": False
-            },
-            # Approach 2: Use pip build module (fallback)
-            {
-                "name": "pip build module", 
-                "cmd": [sys.executable, "-m", "build", "--wheel"],
-                "use_env": True
-            },
-            # Approach 3: Direct setup.py with elevated permissions
-            {
-                "name": "setup.py with sudo",
-                "cmd": ["sudo", sys.executable, "setup.py", "bdist_wheel"],
-                "use_env": False
-            },
-            # Approach 4: Build source distribution as fallback
-            {
-                "name": "source distribution (sdist)",
-                "cmd": [sys.executable, "setup.py", "sdist"],
-                "use_env": False
-            }
-        ]
-        
-        platform_build_successful = False
-        
-        for approach in build_approaches:
+    if not target_platforms:
+        print("No target libraries found")
+        return False
+
+    for target in target_platforms:
+        # Linux targets share a filename. Never reuse another architecture's build/lib.
+        with tempfile.TemporaryDirectory(prefix="aurora-wheel-") as temp:
+            stage = Path(temp)
+            bindings = stage / "python_bindings"
+            shutil.copytree(python_bindings_dir, bindings, ignore=shutil.ignore_patterns(
+                "build", "dist", "*.egg-info", "__pycache__", "lib"))
+            public = Path("cpp_sdk") / "aurora_remote_public"
+            shutil.copytree(project_root / public / "lib", stage / public / "lib",
+                            ignore=lambda path, names: [
+                                name for name in names if target and Path(path).name == "lib"
+                                and name != target])
+            shutil.copy2(project_root / public / "version.txt", stage / public)
+            cmd = [sys.executable, "setup.py", "bdist_wheel"]
+            if target:
+                cmd.append("--target-platform=" + target)
             try:
-                print(f"\n--- Trying {approach['name']} ---")
-                
-                # Prepare command and environment
-                if approach["use_env"] and target_platform:
-                    # Set environment variable for setup.py
-                    env = os.environ.copy()
-                    env["AURORA_TARGET_PLATFORM"] = target_platform
-                    cmd = approach["cmd"]
-                elif not approach["use_env"] and target_platform:
-                    # Add command line argument
-                    cmd = approach["cmd"] + [f"--target-platform={target_platform}"]
-                    env = None
-                else:
-                    cmd = approach["cmd"]
-                    env = None
-                
-                print(f"Command: {' '.join(cmd)}")
-                print(f"Working directory: {python_bindings_dir}")
-                if target_platform and approach["use_env"]:
-                    print(f"Environment: AURORA_TARGET_PLATFORM={target_platform}")
-                
-                # Run the build
-                result = subprocess.run(cmd, cwd=python_bindings_dir, check=True, 
-                                      capture_output=True, text=True, env=env)
-                
-                print("✅ Build successful!")
-                print("Build output:")
-                print(result.stdout)
-                if result.stderr:
-                    print("Build warnings:")
-                    print(result.stderr)
-                platform_build_successful = True
-                break
-                
-            except subprocess.CalledProcessError as e:
-                print(f"❌ {approach['name']} failed with exit code {e.returncode}")
-                if e.stderr:
-                    print("Error output:")
-                    print(e.stderr)
-                if e.stdout:
-                    print("Standard output:")
-                    print(e.stdout)
-                print(f"Trying next approach...\n")
-                continue
-            except FileNotFoundError as e:
-                print(f"❌ {approach['name']} failed: {e}")
-                print(f"Trying next approach...\n")
-                continue
-        
-        if not platform_build_successful:
-            print(f"❌ All build approaches failed for platform: {target_platform or 'current'}")
-            all_builds_successful = False
-        else:
-            print(f"✅ Successfully built package for platform: {target_platform or 'current'}")
-    
-    # Copy wheels to root wheels directory
-    if all_builds_successful:
-        copy_wheels_to_root()
-    
-    return all_builds_successful
+                subprocess.run(cmd, cwd=bindings, check=True)
+            except subprocess.CalledProcessError as exc:
+                print(f"Wheel build failed for {target or 'current platform'}: {exc}")
+                return False
+
+            wheels = list((bindings / "dist").glob("*.whl"))
+            if len(wheels) != 1:
+                print(f"Expected one wheel for {target or 'current platform'}")
+                return False
+            for dest in (project_root / "wheels", python_bindings_dir / "dist"):
+                dest.mkdir(exist_ok=True)
+                shutil.copy2(wheels[0], dest)
+    return True
 
 
-def copy_wheels_to_root():
-    """Copy built wheel packages to the root wheels directory."""
-    project_root = get_project_root()
-    source_dist_dir = project_root / "python_bindings" / "dist"
-    root_wheels_dir = project_root / "wheels"
-    
-    if not source_dist_dir.exists():
-        print("No dist directory found, skipping wheel copy")
-        return
-    
-    # Create wheels directory in root if it doesn't exist
-    root_wheels_dir.mkdir(exist_ok=True)
-    
-    # Find all wheel files
-    wheel_files = list(source_dist_dir.glob("*.whl"))
-    
-    if not wheel_files:
-        print("No wheel files found to copy")
-        return
-    
-    print(f"\nCopying wheels to {root_wheels_dir}:")
-    for wheel_file in wheel_files:
-        dest_file = root_wheels_dir / wheel_file.name
-        
-        # Copy the file (overwrite if exists)
-        shutil.copy2(wheel_file, dest_file)
-        size_mb = dest_file.stat().st_size / (1024 * 1024)
-        print(f"  ✅ {wheel_file.name} ({size_mb:.1f} MB)")
-    
-    print(f"✅ Successfully copied {len(wheel_files)} wheel(s) to root wheels directory")
+def host_wheel():
+    """Pick the current interpreter's wheel even after an all-platform build."""
+    import platform
+    system = platform.system().lower()
+    machine = platform.machine().lower()
+    if system == "linux" and machine in ("amd64", "x86_64"):
+        target = "linux_x86_64"
+    elif system == "linux" and machine in ("arm64", "aarch64"):
+        target = "linux_aarch64"
+    elif system == "windows" and machine in ("amd64", "x86_64"):
+        target = "win64"
+    elif system == "darwin" and machine in ("arm64", "aarch64"):
+        target = "macos_arm64"
+    else:
+        raise RuntimeError(f"Unsupported host: {system} {machine}")
+    filename = f"slamtec_aurora_python_sdk_{target}-{get_version()}-py3-none-any.whl"
+    path = get_project_root() / "wheels" / filename
+    if not path.is_file():
+        raise FileNotFoundError(f"Build a wheel for {target} first: {path}")
+    return path
 
 
 def test_package():
-    """Test the built package by trying to import it in a clean virtual environment."""
-    print("Testing package import in virtual environment...")
-    
-    # Create a temporary virtual environment for testing
-    project_root = get_project_root()
-    test_env = project_root / "test_env"
-    
+    """Install and load only the host wheel in a temporary environment."""
     try:
-        # Clean up any existing test environment
-        if test_env.exists():
-            print(f"Removing existing test environment: {test_env}")
-            shutil.rmtree(test_env)
-        
-        print(f"Creating test virtual environment: {test_env}")
-        # Create test environment using python3
-        subprocess.run(["python3", "-m", "venv", str(test_env)], check=True)
-        
-        # Get pip and python executables
-        if sys.platform == "win32":
-            pip_exe = test_env / "Scripts" / "pip.exe"
-            python_exe = test_env / "Scripts" / "python.exe"
-        else:
-            pip_exe = test_env / "bin" / "pip"
-            python_exe = test_env / "bin" / "python"
-        
-        print(f"Using pip: {pip_exe}")
-        print(f"Using python: {python_exe}")
-        
-        # Upgrade pip first
-        print("Upgrading pip in test environment...")
-        subprocess.run([str(pip_exe), "install", "--upgrade", "pip"], check=True)
-        
-        # Install required dependencies
-        print("Installing numpy dependency...")
-        subprocess.run([str(pip_exe), "install", "numpy"], check=True)
-        
-        # Find the built wheel - test the most recent one
-        wheels_dir = project_root / "wheels"
-        if wheels_dir.exists():
-            wheel_files = list(wheels_dir.glob("*.whl"))
-        else:
-            # Fallback to dist directory
-            dist_dir = project_root / "python_bindings" / "dist"
-            wheel_files = list(dist_dir.glob("*.whl"))
-        
-        if not wheel_files:
-            print("Error: No wheel files found to test")
-            return False
-        
-        # Sort by modification time to get the latest
-        wheel_files.sort(key=lambda x: x.stat().st_mtime, reverse=True)
-        wheel_file = wheel_files[0]  # Test the latest wheel
-        print(f"Testing wheel: {wheel_file.name}")
-        
-        # Install the wheel
-        print("Installing Aurora SDK wheel package...")
-        subprocess.run([str(pip_exe), "install", str(wheel_file)], check=True)
-        
-        # Test import and basic functionality
-        test_script = '''
-import sys
-import os
-print(f"Python executable: {sys.executable}")
-print(f"Python version: {sys.version}")
-print()
-
-try:
-    import slamtec_aurora_sdk
-    print(f"✅ Successfully imported slamtec_aurora_sdk")
-    print(f"   Location: {slamtec_aurora_sdk.__file__}")
-    
-    # Test SDK creation
-    print("\\nTesting SDK creation...")
-    sdk = slamtec_aurora_sdk.AuroraSDK()
-    print("✅ Successfully created AuroraSDK instance")
-    
-    # Test version access (this should work even without device)
-    try:
-        version_info = sdk.get_version_info()
-        print(f"✅ SDK version info: {version_info}")
-    except Exception as e:
-        print(f"⚠️  Could not get version info (expected without device): {e}")
-        print("   This is normal behavior when no Aurora device is connected")
-    
-    # Test component access
-    print("\\nTesting component access...")
-    controller = sdk.controller
-    data_provider = sdk.data_provider
-    map_manager = sdk.map_manager
-    print("✅ Successfully accessed all SDK components")
-    
-    # Cleanup
-    sdk.release()
-    print("✅ Successfully released SDK resources")
-    
-    print("\\n🎉 Package test completed successfully!")
-    print("   The Aurora SDK package is working correctly")
-    
-except ImportError as e:
-    print(f"❌ Import failed: {e}")
-    sys.exit(1)
-except Exception as e:
-    print(f"❌ Test failed: {e}")
-    import traceback
-    traceback.print_exc()
-    sys.exit(1)
-'''
-        
-        print("Running package tests...")
-        result = subprocess.run([str(python_exe), "-c", test_script], 
-                              capture_output=True, text=True, check=True)
-        print(result.stdout)
-        
-        if result.stderr:
-            print("Test warnings:")
-            print(result.stderr)
-        
-        print("✅ Package test completed successfully!")
+        wheel = host_wheel()
+        with tempfile.TemporaryDirectory(prefix="aurora-test-") as temp:
+            subprocess.run([sys.executable, "-m", "venv", temp], check=True)
+            exe = Path(temp) / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+            subprocess.run([str(exe), "-m", "pip", "install", str(wheel)], check=True)
+            script = (
+                "import slamtec_aurora_sdk as sdk\n"
+                f"assert sdk.__version__ == {get_version()!r}\n"
+                "with sdk.AuroraSDK() as session:\n"
+                "    print(session.get_version_info())\n"
+                "    assert session.poi and session.persistence_map\n"
+            )
+            subprocess.run([str(exe), "-I", "-c", script], check=True, cwd=temp)
         return True
-        
-    except subprocess.CalledProcessError as e:
-        print(f"❌ Package test failed with exit code {e.returncode}")
-        if hasattr(e, 'stdout') and e.stdout:
-            print("Test output:")
-            print(e.stdout)
-        if hasattr(e, 'stderr') and e.stderr:
-            print("Error output:")
-            print(e.stderr)
+    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
+        print(f"Package test failed: {exc}")
         return False
-    except Exception as e:
-        print(f"❌ Package test failed with exception: {e}")
-        return False
-    finally:
-        # Clean up test environment
-        if test_env.exists():
-            print(f"Cleaning up test environment: {test_env}")
-            try:
-                shutil.rmtree(test_env)
-            except Exception as e:
-                print(f"Warning: Could not clean up test environment: {e}")
-                print(f"Please manually remove: {test_env}")
 
 
 def main():
@@ -481,9 +277,10 @@ def main():
             
             print(f"\nTo install a package:")
             print(f"  pip install wheels/<package_name>.whl")
-            print(f"\nExample:")
-            if wheel_files:
-                print(f"  pip install wheels/{wheel_files[0].name}")
+            try:
+                print(f"  pip install wheels/{host_wheel().name}")
+            except (FileNotFoundError, RuntimeError):
+                print("No wheel for this host was built.")
     else:
         # Fallback to dist directory
         dist_dir = project_root / "python_bindings" / "dist"

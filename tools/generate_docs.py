@@ -33,6 +33,7 @@ Features:
 import os
 import sys
 import ast
+from html import escape
 import inspect
 import re
 import argparse
@@ -86,7 +87,10 @@ def backup_docs(docs_dir, verbose=False):
 def clean_docs(docs_dir, verbose=False):
     """Clean existing documentation directory."""
     if docs_dir.exists():
-        shutil.rmtree(docs_dir)
+        # Keep the hand-written guide and any non-generated files.
+        for page in docs_dir.iterdir():
+            if page.is_file() and page.name != "README.md" and page.suffix in (".md", ".html"):
+                page.unlink()
         if verbose:
             print(f"Cleaned documentation directory: {docs_dir}")
 
@@ -185,7 +189,7 @@ class DocGenerator:
         self.output_dir = output_dir
         self.format_type = format_type
         self.modules = {}
-        self.components = {}
+        self.version = get_sdk_version(sdk_path.parent.parent)
         
         # Ensure output directory exists
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -196,6 +200,7 @@ class DocGenerator:
             with open(module_path, 'r', encoding='utf-8') as f:
                 source = f.read()
             
+            self.source_lines = source.encode("utf-8").splitlines()
             tree = ast.parse(source)
             module_info = {
                 'name': module_path.stem,
@@ -207,11 +212,11 @@ class DocGenerator:
                 'constants': []
             }
             
-            for node in ast.walk(tree):
+            for node in tree.body:
                 if isinstance(node, ast.ClassDef):
                     class_info = self.extract_class_info(node)
                     module_info['classes'].append(class_info)
-                elif isinstance(node, ast.FunctionDef) and not self.is_method(node, tree):
+                elif isinstance(node, ast.FunctionDef) and not node.name.startswith("_"):
                     func_info = self.extract_function_info(node)
                     module_info['functions'].append(func_info)
                 elif isinstance(node, ast.Import):
@@ -227,14 +232,13 @@ class DocGenerator:
                         if isinstance(target, ast.Name) and target.id.isupper():
                             module_info['constants'].append({
                                 'name': target.id,
-                                'value': self.get_node_value(node.value)
+                                'value': self.get_node_name(node.value)
                             })
             
             return module_info
             
         except Exception as e:
-            print(f"Error parsing {module_path}: {e}")
-            return None
+            raise ValueError(f"Error parsing {module_path}: {e}") from e
     
     def extract_class_info(self, node: ast.ClassDef) -> Dict[str, Any]:
         """Extract information from a class definition."""
@@ -244,7 +248,7 @@ class DocGenerator:
             'bases': [self.get_node_name(base) for base in node.bases],
             'methods': [],
             'properties': [],
-            'class_variables': []
+            'fields': []
         }
         
         for item in node.body:
@@ -264,15 +268,13 @@ class DocGenerator:
                     class_info['properties'].append(method_info)
                 else:
                     class_info['methods'].append(method_info)
-            elif isinstance(item, ast.Assign):
-                # Class variables
-                for target in item.targets:
-                    if isinstance(target, ast.Name):
-                        class_info['class_variables'].append({
-                            'name': target.id,
-                            'value': self.get_node_value(item.value)
-                        })
-        
+            elif isinstance(item, ast.Assign) and isinstance(item.value, (ast.Tuple, ast.List)):
+                if any(isinstance(t, ast.Name) and t.id == "_fields_" for t in item.targets):
+                    for field in item.value.elts:
+                        if isinstance(field, ast.Tuple) and len(field.elts) >= 2:
+                            name, kind = field.elts[:2]
+                            class_info["fields"].append((ast.literal_eval(name), self.get_node_name(kind)))
+
         return class_info
     
     def extract_function_info(self, node: ast.FunctionDef, is_method: bool = False) -> Dict[str, Any]:
@@ -287,13 +289,28 @@ class DocGenerator:
             'is_async': isinstance(node, ast.AsyncFunctionDef)
         }
         
-        # Extract arguments
-        for arg in node.args.args:
-            arg_info = {'name': arg.arg}
+        args = node.args
+        positional = getattr(args, "posonlyargs", []) + args.args
+        defaults = [None] * (len(positional) - len(args.defaults)) + args.defaults
+
+        def parameter(arg, default=None):
+            label = arg.arg
             if arg.annotation:
-                arg_info['type'] = self.get_node_name(arg.annotation)
-            func_info['args'].append(arg_info)
-        
+                label += ": " + self.get_node_name(arg.annotation)
+            if default is not None:
+                label += "=" + self.get_node_name(default)
+            return label
+
+        params = [parameter(arg, default) for arg, default in zip(positional, defaults)]
+        if args.vararg:
+            params.append("*" + parameter(args.vararg))
+        elif args.kwonlyargs:
+            params.append("*")
+        params.extend(parameter(arg, default) for arg, default in zip(args.kwonlyargs, args.kw_defaults))
+        if args.kwarg:
+            params.append("**" + parameter(args.kwarg))
+        func_info["args"] = params
+
         # Extract return type
         if node.returns:
             func_info['returns'] = self.get_node_name(node.returns)
@@ -302,43 +319,21 @@ class DocGenerator:
     
     def get_node_name(self, node) -> str:
         """Get string representation of an AST node."""
+        # AST column offsets count UTF-8 bytes. Preserve symbolic defaults and bit masks.
+        if getattr(node, "end_lineno", None) == getattr(node, "lineno", -1):
+            return self.source_lines[node.lineno - 1][node.col_offset:node.end_col_offset].decode()
         if isinstance(node, ast.Name):
             return node.id
-        elif isinstance(node, ast.Attribute):
-            return f"{self.get_node_name(node.value)}.{node.attr}"
-        elif isinstance(node, ast.Subscript):
-            return f"{self.get_node_name(node.value)}[{self.get_node_name(node.slice)}]"
-        elif isinstance(node, ast.Constant):
-            return repr(node.value)
-        else:
-            return str(node)
-    
-    def get_node_value(self, node) -> str:
-        """Get value representation of an AST node."""
-        try:
-            if isinstance(node, ast.Constant):
-                return repr(node.value)
-            elif isinstance(node, ast.Name):
-                return node.id
-            else:
-                return "<complex_value>"
-        except:
-            return "<unknown>"
-    
-    def is_method(self, node: ast.FunctionDef, tree: ast.AST) -> bool:
-        """Check if a function is a method (inside a class)."""
-        for parent in ast.walk(tree):
-            if isinstance(parent, ast.ClassDef):
-                if node in parent.body:
-                    return True
-        return False
-    
+        if isinstance(node, (ast.Str, ast.Num, ast.NameConstant)):
+            return repr(ast.literal_eval(node))
+        return "..."
+
     def scan_sdk_modules(self) -> None:
         """Scan all SDK modules and extract information."""
         print(f"Scanning SDK modules in {self.sdk_path}")
         
         for py_file in self.sdk_path.glob("*.py"):
-            if py_file.name.startswith("__"):
+            if py_file.name.startswith("_"):
                 continue
                 
             print(f"Processing {py_file.name}...")
@@ -364,7 +359,7 @@ class DocGenerator:
     def generate_markdown_index(self) -> None:
         """Generate main index page in Markdown."""
         content = [
-            "# SLAMTEC Aurora Python SDK API Reference",
+            f"# SLAMTEC Aurora Python SDK {self.version} API Reference",
             "",
             "This is the automatically generated API reference for the SLAMTEC Aurora Python SDK.",
             "",
@@ -430,7 +425,7 @@ class DocGenerator:
         ])
         
         with open(self.output_dir / "index.md", 'w', encoding='utf-8') as f:
-            f.write("\n".join(content))
+            f.write("\n".join(line.rstrip() for line in "\n".join(content).splitlines()).rstrip() + "\n")
     
     def generate_markdown_module(self, module_name: str, module_info: Dict[str, Any]) -> None:
         """Generate Markdown documentation for a single module."""
@@ -482,7 +477,7 @@ class DocGenerator:
             content.append("")
         
         with open(self.output_dir / f"{module_name}.md", 'w', encoding='utf-8') as f:
-            f.write("\n".join(content))
+            f.write("\n".join(line.rstrip() for line in "\n".join(content).splitlines()).rstrip() + "\n")
     
     def generate_markdown_class(self, class_info: Dict[str, Any]) -> List[str]:
         """Generate Markdown documentation for a class."""
@@ -503,6 +498,11 @@ class DocGenerator:
                 "",
             ])
         
+        if class_info["fields"]:
+            content.extend(["#### Fields", ""])
+            content.extend(f"- `{name}` — `{kind}`" for name, kind in class_info["fields"])
+            content.append("")
+
         # Properties
         if class_info['properties']:
             content.extend([
@@ -545,18 +545,12 @@ class DocGenerator:
         if is_property:
             signature = f"**{method_info['name']}**"
         else:
-            args = []
-            for arg in method_info['args']:
-                if 'type' in arg:
-                    args.append(f"{arg['name']}: {arg['type']}")
-                else:
-                    args.append(arg['name'])
-            
+            args = method_info["args"]
             return_type = ""
             if method_info['returns']:
                 return_type = f" -> {method_info['returns']}"
             
-            signature = f"**{method_info['name']}**({', '.join(args)}){return_type}"
+            signature = f"`{method_info['name']}({', '.join(args)}){return_type}`"
         
         content.extend([
             signature,
@@ -583,7 +577,7 @@ class DocGenerator:
         if not docstring:
             return "No description available"
         
-        lines = docstring.strip().split('\\n')
+        lines = docstring.strip().splitlines()
         first_line = lines[0].strip()
         
         if first_line:
@@ -602,6 +596,7 @@ class DocGenerator:
         special_cases = {
             'aurora_sdk': 'AuroraSDK',
             'lidar_2d_map_builder': 'LIDAR2DMapBuilder',
+            'poi': 'POI',
             'imu': 'IMU',
             'api': 'API',
             'sdk': 'SDK',
@@ -676,9 +671,9 @@ class DocGenerator:
         .nav {{ background: #34495e; color: white; padding: 10px 0; margin: -40px -40px 40px -40px; border-radius: 8px 8px 0 0; }}
         .nav ul {{ list-style: none; padding: 0 20px; margin: 0; }}
         .nav li {{ display: inline-block; margin-right: 20px; }}
-        .nav a {{ color: #3498db; text-decoration: none; }}
+        .nav a {{ color: white; text-decoration: none; }}
         .nav a:hover {{ text-decoration: underline; }}
-        .signature {{ background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }}
+        .signature {{ overflow-wrap: anywhere; background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }}
         .docstring {{ margin: 15px 0; }}
         .back-to-top {{ position: fixed; bottom: 20px; right: 20px; background: #3498db; color: white; padding: 10px; border-radius: 50%; text-decoration: none; }}
     </style>
@@ -701,7 +696,7 @@ class DocGenerator:
         nav_links = []
         for module_name in sorted(self.modules.keys()):
             nav_links.append(f'<li><a href="{module_name}.html">{module_name}</a></li>')
-        nav_links_str = "\\n".join(nav_links)
+        nav_links_str = "\n".join(nav_links)
         
         # Generate index page
         index_content = self.generate_html_index()
@@ -719,7 +714,7 @@ class DocGenerator:
                 f.write(html_template.format(
                     title=module_name,
                     nav_links=nav_links_str,
-                    content=module_content
+                    content=module_content.rstrip()
                 ))
         
         print(f"HTML documentation generated in {self.output_dir}")
@@ -727,7 +722,7 @@ class DocGenerator:
     def generate_html_index(self) -> str:
         """Generate HTML index page content."""
         content = [
-            "<h1>SLAMTEC Aurora Python SDK API Reference</h1>",
+            f"<h1>SLAMTEC Aurora Python SDK {self.version} API Reference</h1>",
             "<p>This is the automatically generated API reference for the SLAMTEC Aurora Python SDK.</p>",
             "<h2>Components</h2>",
             "<ul>",
@@ -740,7 +735,7 @@ class DocGenerator:
         for module_name, module_info in sorted_modules:
             description = self.extract_short_description(module_info['docstring'])
             display_name = self.format_module_display_name(module_name)
-            content.append(f'<li><strong><a href="{module_name}.html">{display_name}</a></strong> - {description}</li>')
+            content.append(f'<li><strong><a href="{module_name}.html">{display_name}</a></strong> - {escape(description)}</li>')
         
         content.extend([
             "</ul>",
@@ -758,7 +753,7 @@ class DocGenerator:
         
         if module_info['docstring']:
             content.extend([
-                f"<div class='docstring'>{module_info['docstring'].replace(chr(10), '<br>')}</div>",
+                f"<div class='docstring'>{escape(module_info['docstring']).replace(chr(10), '<br>')}</div>",
             ])
         
         # Classes
@@ -773,8 +768,14 @@ class DocGenerator:
             for func_info in module_info['functions']:
                 content.extend(self.generate_html_function(func_info))
         
+        if module_info["constants"]:
+            content.append("<h2>Constants</h2><ul>")
+            for const in module_info["constants"]:
+                content.append(f"<li><code>{const['name']} = {escape(const['value'])}</code></li>")
+            content.append("</ul>")
+
         return "\n".join(content)
-    
+
     def generate_html_class(self, class_info: Dict[str, Any]) -> List[str]:
         """Generate HTML documentation for a class."""
         content = [
@@ -782,8 +783,19 @@ class DocGenerator:
         ]
         
         if class_info['docstring']:
-            content.append(f"<div class='docstring'>{class_info['docstring'].replace(chr(10), '<br>')}</div>")
-        
+            content.append(f"<div class='docstring'>{escape(class_info['docstring']).replace(chr(10), '<br>')}</div>")
+
+        if class_info["fields"]:
+            content.append("<h4>Fields</h4><ul>")
+            for name, kind in class_info["fields"]:
+                content.append(f"<li><code>{escape(name)}</code> — <code>{escape(kind)}</code></li>")
+            content.append("</ul>")
+
+        if class_info["properties"]:
+            content.append("<h4>Properties</h4>")
+            for prop in class_info["properties"]:
+                content.extend(self.generate_html_method(prop))
+
         # Methods
         if class_info['methods']:
             content.append("<h4>Methods</h4>")
@@ -795,15 +807,19 @@ class DocGenerator:
     
     def generate_html_method(self, method_info: Dict[str, Any]) -> List[str]:
         """Generate HTML documentation for a method."""
-        args = [arg['name'] for arg in method_info['args']]
+        args = method_info["args"]
         signature = f"{method_info['name']}({', '.join(args)})"
         
+        if method_info.get("type") == "property":
+            signature = method_info["name"]
+        if method_info["returns"]:
+            signature += " -> " + method_info["returns"]
         content = [
-            f"<div class='signature'><code>{signature}</code></div>",
+            f"<div class='signature'><code>{escape(signature)}</code></div>",
         ]
         
         if method_info['docstring']:
-            content.append(f"<div class='docstring'>{method_info['docstring'].replace(chr(10), '<br>')}</div>")
+            content.append(f"<div class='docstring'>{escape(method_info['docstring']).replace(chr(10), '<br>')}</div>")
         
         return content
     

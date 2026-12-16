@@ -9,7 +9,7 @@
 #  *
 #  */
 """
-Camera mask management for Aurora SDK 2.1.1.
+Camera mask management for Aurora SDK.
 """
 
 import ctypes

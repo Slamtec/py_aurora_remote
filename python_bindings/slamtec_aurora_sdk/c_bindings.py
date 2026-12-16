@@ -91,7 +91,151 @@ class CBindings:
     def __init__(self):
         self.lib = load_aurora_sdk_library()
         self._setup_function_signatures()
-    
+        try:
+            self._setup_extended_signatures()
+        except AttributeError as exc:
+            raise AuroraSDKError(
+                "Aurora Python SDK 2.2 requires matching native libraries. "
+                "Update the cpp_sdk submodule or reinstall the 2.2 wheel. {}".format(exc)
+            ) from exc
+
+    def _setup_extended_signatures(self):
+        """Declare the public C entry points introduced in SDK 2.2."""
+        def bind(function, result, *arguments):
+            function.argtypes = list(arguments)
+            function.restype = result
+
+        bind(self.lib.slamtec_aurora_sdk_controller_set_fullres_image_subscription,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int)
+        bind(self.lib.slamtec_aurora_sdk_controller_set_stereo_depth_precision_mode,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_controller_set_stereo_depth_confidence_threshold,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_controller_require_force_pose,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ForcePoseRequest), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_controller_get_tracking_status,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(TrackingStatusDesc), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_controller_request_freeze_localization,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_controller_resume_localization,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ResumeOptions), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_controller_resume_localization_with_pose,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(PoseSE3), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_mapmanager_start_storage_session_ex,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int,
+             ctypes.POINTER(MapStorageSessionOptions), MapStorageSessionResultCallback,
+             ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_get_stereo_depth_calibration,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(StereoDepthCalibration))
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_set_pose_update_policy,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_get_pose_update_policy,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_peek_camera_fullres_image,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_uint64, ctypes.POINTER(StereoImagePairDesc),
+             ctypes.POINTER(StereoImagePairBuffer), ctypes.c_int)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_transform_keypoints_to_fullres,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(Keypoint), ctypes.POINTER(Keypoint),
+             ctypes.c_size_t, ctypes.c_uint32, ctypes.c_uint32)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_get_highres_transform,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(HighResTransform))
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_scale_fullres_image_to_standard,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ImageDesc), ctypes.c_void_p,
+             ctypes.POINTER(ImageDesc), ctypes.c_void_p, ctypes.c_size_t)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_depthcam_peek_frame_with_confidence,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(EnhancedImagingFrameDesc),
+             ctypes.POINTER(EnhancedImagingFrameBuffer), ctypes.POINTER(EnhancedImagingFrameDesc),
+             ctypes.POINTER(EnhancedImagingFrameBuffer))
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_semantic_segmentation_is_current_model_bounding_box_supported,
+             ctypes.c_int, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_depthcam_is_precision_mode_enabled,
+             ctypes.c_int, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_depthcam_get_confidence_threshold,
+             ctypes.c_int, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_depthcam_is_confidence_map_supported,
+             ctypes.c_int, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_dataprovider_semantic_segmentation_peek_frame_with_bounding_boxes,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(EnhancedImagingFrameDesc),
+             ctypes.POINTER(EnhancedImagingFrameBuffer),
+             ctypes.POINTER(SemanticSegmentationBoundingBoxInfo))
+        bind(self.lib.slamtec_aurora_sdk_poi_add,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(PoseSE3),
+             ctypes.c_int32, ctypes.POINTER(POIInfo), ctypes.POINTER(ctypes.c_uint32),
+             ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_get,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POISelector), ctypes.POINTER(POIInfo),
+             ctypes.c_int, ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_get_multi,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POISelector), ctypes.c_size_t,
+             ctypes.POINTER(POIInfo), ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t),
+             ctypes.POINTER(POIItemResult), ctypes.c_size_t, ctypes.c_int, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_get_list,
+             ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64,
+             ctypes.POINTER(ctypes.c_int))
+        bind(self.lib.slamtec_aurora_sdk_poi_list_destroy,
+             None, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_poi_list_get_count,
+             ctypes.c_int, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_poi_list_get_item,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(POIInfo))
+        bind(self.lib.slamtec_aurora_sdk_poi_update,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POIUpdate), ctypes.POINTER(POIInfo),
+             ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_update_multi,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POIUpdate), ctypes.c_size_t,
+             ctypes.POINTER(POIItemResult), ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t),
+             ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_remove,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POISelector),
+             ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_remove_multi,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POISelector), ctypes.c_size_t,
+             ctypes.POINTER(POIItemResult), ctypes.c_size_t, ctypes.POINTER(ctypes.c_size_t),
+             ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_clear,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_set_cache_lifetime,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_get_cache_lifetime,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64))
+        bind(self.lib.slamtec_aurora_sdk_poi_refresh_cache,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_poi_register_update_monitor,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(POISelector), POIUpdateCallback,
+             ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64))
+        bind(self.lib.slamtec_aurora_sdk_poi_unregister_update_monitor,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_get_status,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(PersistenceMapStatus), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_get_map_list,
+             ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_list_destroy,
+             None, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_list_get_count,
+             ctypes.c_int, ctypes.c_void_p)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_list_get_map,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.POINTER(PersistenceMapFileInfo))
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_save,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p,
+             ctypes.POINTER(PersistenceMapOpResponse), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_load,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p,
+             ctypes.POINTER(PersistenceMapOpResponse), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_load_with_pose,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p, ctypes.POINTER(PoseSE3),
+             ctypes.POINTER(PersistenceMapOpResponse), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_delete,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p,
+             ctypes.POINTER(PersistenceMapOpResponse), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_rename,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p,
+             ctypes.POINTER(PersistenceMapOpResponse), ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_set_auto_load,
+             ctypes.c_int, ctypes.c_void_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint64)
+        bind(self.lib.slamtec_aurora_sdk_persistence_map_set_auto_load_options,
+             ctypes.c_int, ctypes.c_void_p, ctypes.POINTER(PersistenceMapAutoLoadOptions),
+             ctypes.c_uint64)
+
     def _setup_function_signatures(self):
         """Setup function signatures for all C API functions."""
         

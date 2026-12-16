@@ -9,7 +9,7 @@
 #  *
 #  */
 """
-Persistent configuration management for Aurora SDK 2.1.1.
+Persistent configuration management for Aurora SDK.
 """
 
 import json

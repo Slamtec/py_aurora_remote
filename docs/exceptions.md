@@ -18,7 +18,7 @@ Base exception for Aurora SDK errors.
 
 #### Special Methods
 
-**__init__**(self, message, error_code)
+`__init__(self, message, error_code=-1)`
 
 ### ConnectionError
 
@@ -58,6 +58,6 @@ Exception raised when connection to device is lost.
 
 ## Functions
 
-**error_code_to_exception**(error_code, message)
+`error_code_to_exception(error_code, message)`
 
 Convert error code to appropriate exception.

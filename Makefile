@@ -66,14 +66,7 @@ dev-install:
 
 install:
 	@echo "Installing SDK from built wheel..."
-	@if [ -d "wheels" ]; then \
-		latest_wheel=$$(ls -t wheels/*.whl | head -n1); \
-		echo "Installing $$latest_wheel"; \
-		pip install "$$latest_wheel"; \
-	else \
-		echo "No wheels found. Run 'make build' first."; \
-		exit 1; \
-	fi
+	python3 -c 'import subprocess, sys; from tools.build_package import host_wheel; subprocess.check_call([sys.executable, "-m", "pip", "install", str(host_wheel())])'
 
 # Clean targets
 clean:

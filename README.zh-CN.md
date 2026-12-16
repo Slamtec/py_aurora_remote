@@ -4,6 +4,60 @@
 
 这是基于Aurora C++ SDK的SLAMTEC Aurora Remote SDK Python实现。它为Aurora 3D SLAM设备提供了全面的Python绑定，包括位姿跟踪、相机预览、激光雷达扫描、语义分割和高级建图功能。
 
+## Python SDK 2.2.0
+
+Python 包对应 [C++ SDK 2.2.0-rtm](https://github.com/Slamtec/aurora_remote_sdk_demo/tree/ff2f91e0b4ec73af2a23025159b93a88b48977b3/aurora_remote_public)。升级源码时运行 `git submodule update --init --recursive`。已包含 `cpp_sdk/aurora_remote_public` 的源码压缩包可直接使用。安装 wheel 时只选与运行 Python 的主机和架构匹配的一个包。请勿混用 2.1.1 的动态库，跟踪和深度配置结构的大小已变化。
+
+`slamtec_aurora_sdk.__version__` 是 Python 包版本。`sdk.get_version_info()["version_string"]` 直接读取原生库，本次公开包中 Windows x64 和 Linux x86_64 库返回 `2.2.0-rc7`。设备固件版本单独读取 `sdk.get_device_info().firmware_version`。
+
+### 按功能运行示例
+
+在仓库根目录选择一条命令运行。省略 `--device` 时，脚本会自动发现设备。
+
+| 功能 | 示例源码 | 运行命令 |
+|---|---|---|
+| Python、原生库和固件版本 | [sdk_version.py](examples/sdk_version.py) | `python examples/sdk_version.py --device 192.168.11.1` |
+| 跟踪状态、当前地图 ID 和位姿恢复状态 | [tracking_status.py](examples/tracking_status.py) | `python examples/tracking_status.py --device 192.168.11.1` |
+| 设备存储状态、可用空间和地图文件 | [persistence_map.py](examples/persistence_map.py) | `python examples/persistence_map.py --device 192.168.11.1` |
+| 当前地图的兴趣点（POI） | [poi_list.py](examples/poi_list.py) | `python examples/poi_list.py --device 192.168.11.1` |
+| 深度图与同帧置信度图 | [depth_confidence.py](examples/depth_confidence.py) | `python examples/depth_confidence.py --device 192.168.11.1` |
+| 语义分割图与同帧检测框 | [semantic_bounding_boxes.py](examples/semantic_bounding_boxes.py) | `python examples/semantic_bounding_boxes.py --device 192.168.11.1` |
+
+只有两个图像示例会临时订阅对应的图像流。默认等待 5 秒，可加 `--timeout 10` 调整。脚本退出时只取消自己新增的订阅。
+
+例如，读取跟踪状态只需要以下调用。
+
+```python
+from slamtec_aurora_sdk import AuroraSDK
+
+with AuroraSDK() as sdk:
+    sdk.connect(connection_string="192.168.11.1")
+    status = sdk.controller.get_tracking_status()
+    print(status.working_state, status.current_map_id, status.pose_recovery_status)
+```
+
+### 跟踪和定位
+
+- [Controller](docs/controller.md) 的 `get_tracking_status()` 返回当前工作状态、地图 ID 和位姿恢复进度。`TrackingFrame` 的 `working_state`、`current_map_id` 对应这一帧，也可从监听回调读取。
+- [DataProvider](docs/data_provider.md) 的 `get_pose_update_policy()` 和 `set_pose_update_policy()` 控制本会话的位姿更新。`POSE_UPDATE_POLICY_ALWAYS` 表示持续更新，`POSE_UPDATE_POLICY_ON_TRACK_ONLY` 仅在正常跟踪时更新。
+- `request_freeze_localization()` 请求暂停，`resume_localization()` 默认从上一位姿恢复。`RESUME_RECOVERY_RELOCALIZE` 只把可选位姿作为首轮搜索中心。`require_force_pose(pose)`、`resume_localization_with_pose(pose)` 和 `RESUME_RECOVERY_FORCE_POSE` 会直接采用给定位置。仅在确认位姿时使用，随后检查 `pose_recovery_status` 和 `working_state`。请求成功只表示已受理。
+- 位姿用 `PoseSE3` 或 `((x, y, z), (qx, qy, qz, qw))` 表示。位置单位为米，使用地图坐标系下的机体位姿 Twb 和单位四元数。`position, rotation, timestamp_ns = sdk.get_current_pose(use_se3=True)` 返回三项，传参时使用 `(position, rotation)`。换图时需提供新地图坐标系中的位姿。
+
+### 深度、语义和全分辨率图像
+
+- 先调用 `sdk.controller.set_enhanced_imaging_subscription(kind, True)`，结束后取消自己添加的订阅。深度和置信度分别订阅 `ENHANCED_IMAGE_TYPE_DEPTH` 和 `ENHANCED_IMAGE_TYPE_DEPTH_CONFIDENCE`。通过 [EnhancedImaging](docs/enhanced_imaging.md) 的 `get_depth_camera_config()` 检查 `support_precision_mode`、`support_confidence_map` 和 `confidence_threshold`。
+- `peek_depth_camera_frame_with_confidence()` 返回同帧的 `(depth, confidence)`。尚无深度帧时返回 `(None, None)`，缺少置信度时返回 `(depth, None)`。分别用 `depth.to_numpy_depth_map()` 和 `confidence.to_numpy_image("gray")` 读取。传入 `DEPTHCAM_FRAME_TYPE_POINT3D` 可改取 XYZ 点云。`sdk.data_provider.get_stereo_depth_calibration()` 给出视差尺寸和行优先的 R1、P1、Q 矩阵。
+- `is_depth_camera_precision_mode_enabled()`、`is_depth_camera_confidence_map_supported()` 和 `get_depth_camera_confidence_threshold()` 用于查询。Controller 的 `set_stereo_depth_precision_mode()` 和 `set_stereo_depth_confidence_threshold()` 会改变设备设置，阈值范围为 0 至 255。
+- 订阅 `ENHANCED_IMAGE_TYPE_SEMANTIC_SEGMENTATION` 后，用 `is_semantic_segmentation_bounding_box_supported()` 检查当前模型。`peek_semantic_segmentation_frame_with_bounding_boxes()` 返回 `(mask, boxes)`，暂无帧时为 `(None, [])`。即使有分割图，检测框也可能为空。每个框包含 `class_id`、`confidence` 及 `x1, y1, x2, y2`。
+- `info.isSupportHighResolutionCamera()` 为真时，可用 Controller 的 `set_fullres_image_subscription(True)` 开启全分辨率流，结束后传 `False`。DataProvider 的 `get_camera_fullres_image()` 返回左右图，未匹配到帧时抛出 `DataNotReadyError`。`get_highres_transform()`、`transform_keypoints_to_fullres()` 和 `scale_fullres_image_to_standard()` 支持坐标变换和缩放。
+
+### 地图和兴趣点
+
+- [PersistenceMapManager](docs/persistence_map.md) 操作设备存储。用 `get_map_list()` 列出已保存的地图。`save_map`、`load_map`、`rename_map`、`delete_map` 返回操作应答。先检查 `success` 和 `message`，再通过 `get_status()` 查看 `operation_state`、`last_op_progress` 和 `last_op_result`。`set_auto_load` 配置开机加载文件，`set_auto_load_options(poi_name=...)` 或 `set_auto_load_options(pose=...)` 设置起始位置，空参清除起始位置设置。加载会切换活动地图，删除会移除设备文件。
+- [MapManager](docs/map_manager.md) 用于主机和设备间的文件传输。`upload_map` 与 `start_upload_session` 新增仅限关键字的 `pause_during_load` 和 `resume_pose`，默认保持原有行为。支持该功能的固件可在加载期间暂停定位并于会话结束时自动恢复。旧固件可能忽略这两个选项。
+- [POIManager](docs/poi.md) 按正整数 ID 或名称访问当前地图的兴趣点。名称最多 63 个 UTF-8 字节。`get`、`get_list` 默认读取设备，`use_cache=True` 可读缓存。`add`、`update`、`remove`、`clear` 会修改数据，单项失败查看 `POIError.status`。创建需要可锚定的关键帧，使用位姿前检查 `flags & POI_FLAG_POSE_STALE`。
+- `get_multi([1, "dock"])` 按请求顺序返回 `(POIInfo 或 None, POIItemResult)` 列表。`update_multi([{"target": 1, "property": 2}])` 和 `remove_multi([1, 2])` 返回逐项结果，部分失败时检查每项 `status`。`register_update_monitor(callback, target=None)` 返回监听 ID，回调 `callback(event, poi)` 在 SDK 线程执行，建议只入队。可调用 `refresh_cache()` 获取初始数据，结束后用 `unregister_update_monitor(id)` 注销。
+
 ## 功能特性
 
 ### 核心功能
@@ -83,16 +137,16 @@ python tools/build_package.py --all-platforms --clean
 
 # 安装适合您平台的wheel包
 # Linux x86_64:
-pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.2.0-py3-none-any.whl
 
 # Linux ARM64:
-pip install wheels/slamtec_aurora_python_sdk_linux_aarch64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_linux_aarch64-2.2.0-py3-none-any.whl
 
 # macOS ARM64 (Apple Silicon):
-pip install wheels/slamtec_aurora_python_sdk_macos_arm64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_macos_arm64-2.2.0-py3-none-any.whl
 
 # Windows x64:
-pip install wheels/slamtec_aurora_python_sdk_win64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_win64-2.2.0-py3-none-any.whl
 ```
 
 **示例命令：**
@@ -129,7 +183,7 @@ python examples/device_info_monitor.py --device 192.168.11.1
 **示例命令：**
 ```bash
 # 开发工作流程
-cd Aurora-Remote-Python-SDK
+cd py_aurora_remote
 
 # 运行任何示例（自动回退到源码）
 python examples/lidar_scan_plot.py 192.168.11.1
@@ -156,7 +210,7 @@ python tools/build_package.py --platforms linux_x86_64 linux_aarch64 macos_arm64
 ls -la wheels/
 
 # 安装您自定义构建的wheel包
-pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.1.1-py3-none-any.whl
+pip install wheels/slamtec_aurora_python_sdk_linux_x86_64-2.2.0-py3-none-any.whl
 ```
 
 **示例命令：**
@@ -318,7 +372,7 @@ SDK包含全面的**Jupyter笔记本教程**，提供所有Aurora功能的分步
 - **[高级增强成像](notebooks/05_advanced_enhanced_imaging.ipynb)** - 高级计算机视觉工作流程
 - **[2D激光雷达建图](notebooks/06_lidar_2d_mapping.ipynb)** - 2D占用建图和楼层检测
 
-本次发布没有新增或修改笔记本。2.1.1新增能力当前通过独立示例脚本和自动生成的API文档提供说明。
+SDK 2.2.0 新增接口见[分功能示例](#按功能运行示例)和 [API 文档](docs/index.md)。
 
 **教程快速开始：**
 ```bash
@@ -919,7 +973,7 @@ finally:
 ## 文件夹结构
 
 ```bash
-Aurora-Remote-Python-SDK/
+py_aurora_remote/
 ├── cpp_sdk/                    # C++ SDK和演示
 │   ├── aurora_remote_public/   # C++ SDK库和头文件
 │   └── demo/                   # C++演示应用程序

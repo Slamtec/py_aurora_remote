@@ -23,6 +23,8 @@ from .enhanced_imaging import EnhancedImaging
 from .data_recorder import DataRecorder
 from .persistent_config import PersistentConfigManager
 from .transform_manager import TransformManager
+from .persistence_map import PersistenceMapManager
+from .poi import POIManager
 from .camera_mask import CameraMaskManager
 from .dashcam_recorder import DashcamRecorderManager
 from .data_types import SESSION_FLAG_DEFAULT
@@ -93,6 +95,8 @@ class AuroraSDK:
         self._data_recorder = DataRecorder(self._controller)
         self._persistent_config = PersistentConfigManager(self._controller)
         self._transform_manager = TransformManager(self._controller)
+        self._persistence_map = PersistenceMapManager(self._controller)
+        self._poi = POIManager(self._controller)
         self._camera_mask = CameraMaskManager(self._controller)
         self._dashcam_recorder = DashcamRecorderManager(self._controller)
 
@@ -233,6 +237,16 @@ class AuroraSDK:
         """Get the dashcam recorder manager."""
         return self._dashcam_recorder
 
+    @property
+    def persistence_map(self):
+        """Manage device-side map files, storage status and startup loading."""
+        return self._persistence_map
+
+    @property
+    def poi(self):
+        """Manage points of interest and observe device updates."""
+        return self._poi
+
     def __enter__(self):
         """Context manager entry."""
         return self
@@ -247,19 +261,24 @@ class AuroraSDK:
     
     def _cleanup(self):
         """Internal cleanup method called by both __exit__ and __del__."""
-        try:
-            for manager_name in ("_camera_mask", "_transform_manager"):
-                manager = getattr(self, manager_name, None)
-                if manager is not None and hasattr(manager, "close"):
+        for name in ("_poi", "_camera_mask", "_transform_manager"):
+            manager = getattr(self, name, None)
+            if manager is not None:
+                try:
                     manager.close()
-            if hasattr(self, '_controller') and self._controller:
-                if self._controller.is_connected():
-                    self._controller.disconnect()
-                self._controller.release_session()
-        except Exception:
-            # Suppress exceptions during cleanup to avoid issues during garbage collection
-            pass
-    
+                except Exception:
+                    # Keep failed monitor registrations alive until native session release.
+                    pass
+        controller = getattr(self, "_controller", None)
+        if controller is not None:
+            try:
+                if controller.is_connected():
+                    controller.disconnect()
+            except Exception:
+                pass
+            finally:
+                controller.release_session()
+
     # Convenience helper methods for ease of use
     def create_session(self):
         """

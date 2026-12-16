@@ -1,4 +1,4 @@
-# Aurora Python SDK Documentation
+# Aurora Python SDK 2.2.0 Documentation
 
 This directory contains the automatically generated API reference documentation for the SLAMTEC Aurora Python SDK.
 
@@ -11,7 +11,18 @@ The documentation is available in two formats:
 
 ## Quick Navigation
 
+### Standalone examples
+
+- [Python, native library and firmware versions](../examples/sdk_version.py)
+- [Tracking, current map ID and pose recovery](../examples/tracking_status.py)
+- [Storage, available space and saved maps](../examples/persistence_map.py)
+- [Points of interest (POIs) in the active map](../examples/poi_list.py)
+- [Depth and matching confidence images](../examples/depth_confidence.py)
+- [Semantic segmentation and matching bounding boxes](../examples/semantic_bounding_boxes.py)
+
 ### Core Components
+- **[Device map storage](persistence_map.md)** - On-device files, operations and startup pose
+- **[Points of interest](poi.md)** - Active-map POIs, batch results, cache and monitors
 - **[AuroraSDK](aurora_sdk.md)** - Main SDK class with component-based architecture
 - **[Controller](controller.md)** - Device connection and control
 - **[DataProvider](data_provider.md)** - Data acquisition (pose, images, sensors)

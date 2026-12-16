@@ -17,9 +17,9 @@
         .nav { background: #34495e; color: white; padding: 10px 0; margin: -40px -40px 40px -40px; border-radius: 8px 8px 0 0; }
         .nav ul { list-style: none; padding: 0 20px; margin: 0; }
         .nav li { display: inline-block; margin-right: 20px; }
-        .nav a { color: #3498db; text-decoration: none; }
+        .nav a { color: white; text-decoration: none; }
         .nav a:hover { text-decoration: underline; }
-        .signature { background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
+        .signature { overflow-wrap: anywhere; background: #e8f4fd; padding: 10px; border-left: 4px solid #3498db; margin: 10px 0; }
         .docstring { margin: 15px 0; }
         .back-to-top { position: fixed; bottom: 20px; right: 20px; background: #3498db; color: white; padding: 10px; border-radius: 50%; text-decoration: none; }
     </style>
@@ -29,7 +29,26 @@
         <nav class="nav">
             <ul>
                 <li><a href="index.html">Home</a></li>
-                <li><a href="aurora_sdk.html">aurora_sdk</a></li>\n<li><a href="c_bindings.html">c_bindings</a></li>\n<li><a href="camera_mask.html">camera_mask</a></li>\n<li><a href="controller.html">controller</a></li>\n<li><a href="dashcam_recorder.html">dashcam_recorder</a></li>\n<li><a href="data_provider.html">data_provider</a></li>\n<li><a href="data_recorder.html">data_recorder</a></li>\n<li><a href="data_types.html">data_types</a></li>\n<li><a href="enhanced_imaging.html">enhanced_imaging</a></li>\n<li><a href="exceptions.html">exceptions</a></li>\n<li><a href="floor_detector.html">floor_detector</a></li>\n<li><a href="lidar_2d_map_builder.html">lidar_2d_map_builder</a></li>\n<li><a href="listener.html">listener</a></li>\n<li><a href="map_manager.html">map_manager</a></li>\n<li><a href="persistent_config.html">persistent_config</a></li>\n<li><a href="timesync.html">timesync</a></li>\n<li><a href="transform_manager.html">transform_manager</a></li>\n<li><a href="utils.html">utils</a></li>
+                <li><a href="aurora_sdk.html">aurora_sdk</a></li>
+<li><a href="c_bindings.html">c_bindings</a></li>
+<li><a href="camera_mask.html">camera_mask</a></li>
+<li><a href="controller.html">controller</a></li>
+<li><a href="dashcam_recorder.html">dashcam_recorder</a></li>
+<li><a href="data_provider.html">data_provider</a></li>
+<li><a href="data_recorder.html">data_recorder</a></li>
+<li><a href="data_types.html">data_types</a></li>
+<li><a href="enhanced_imaging.html">enhanced_imaging</a></li>
+<li><a href="exceptions.html">exceptions</a></li>
+<li><a href="floor_detector.html">floor_detector</a></li>
+<li><a href="lidar_2d_map_builder.html">lidar_2d_map_builder</a></li>
+<li><a href="listener.html">listener</a></li>
+<li><a href="map_manager.html">map_manager</a></li>
+<li><a href="persistence_map.html">persistence_map</a></li>
+<li><a href="persistent_config.html">persistent_config</a></li>
+<li><a href="poi.html">poi</a></li>
+<li><a href="timesync.html">timesync</a></li>
+<li><a href="transform_manager.html">transform_manager</a></li>
+<li><a href="utils.html">utils</a></li>
             </ul>
         </nav>
         <h1>data_provider</h1>
@@ -38,20 +57,20 @@
 <h3>DataProvider</h3>
 <div class='docstring'>DataProvider component for Aurora SDK.<br><br>Responsible for:<br>- Pose data retrieval (current pose, pose history)<br>- Camera image data (preview, tracking frames)<br>- LiDAR scan data<br>- IMU sensor data<br>- Tracking and mapping data</div>
 <h4>Methods</h4>
-<div class='signature'><code>get_current_pose(self, use_se3)</code></div>
+<div class='signature'><code>get_current_pose(self, use_se3=True)</code></div>
 <div class='docstring'>Get current device pose with timestamp.<br><br>Args:<br>    use_se3: If True, return SE3 format (position + quaternion),<br>            if False, return Euler format (position + euler angles)<br>            <br>Returns:<br>    Tuple of (position, rotation, timestamp_ns)<br>    - position: (x, y, z) tuple in meters<br>    - rotation: (qx, qy, qz, qw) if use_se3, (roll, pitch, yaw) otherwise<br>    - timestamp_ns: timestamp in nanoseconds<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to get pose</div>
-<div class='signature'><code>get_camera_preview(self, timestamp_ns, allow_nearest_frame)</code></div>
+<div class='signature'><code>get_camera_preview(self, timestamp_ns=0, allow_nearest_frame=True)</code></div>
 <div class='docstring'>Get camera preview frames.<br><br>Args:<br>    timestamp_ns (int): Timestamp in nanoseconds (0 for latest frame)<br>    allow_nearest_frame (bool): Allow nearest frame if exact timestamp not available<br><br>Returns:<br>    Tuple of (left_frame, right_frame) ImageFrame objects<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If camera data is not ready<br>    AuroraSDKError: If failed to get camera preview</div>
 <div class='signature'><code>get_tracking_frame(self)</code></div>
 <div class='docstring'>Get tracking frame data with keypoints and images.<br><br>Returns:<br>    TrackingFrame object containing images, keypoints, pose, and tracking status<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If tracking data is not ready<br>    AuroraSDKError: If failed to get tracking data</div>
-<div class='signature'><code>get_recent_lidar_scan(self, max_points)</code></div>
+<div class='signature'><code>get_recent_lidar_scan(self, max_points=8192)</code></div>
 <div class='docstring'>Get recent LiDAR scan data.<br><br>Args:<br>    max_points: Maximum number of scan points to retrieve<br>    <br>Returns:<br>    LidarScanData object containing scan points and metadata, or None if not available<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If LiDAR data is not ready<br>    AuroraSDKError: If failed to get scan data</div>
 <div class='signature'><code>get_imu_data(self)</code></div>
 <div class='docstring'>Get IMU sensor data.<br><br>Returns:<br>    List of IMUData objects containing accelerometer and gyroscope data<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If IMU data is not ready<br>    AuroraSDKError: If failed to get IMU data</div>
-<div class='signature'><code>peek_imu_data(self, max_count)</code></div>
-<div class='docstring'>Peek at cached IMU data from the device.<br><br>This method retrieves IMU data that has been cached by the SDK.<br>It's non-blocking and returns immediately with available data.<br>The C++ SDK returns immediately with the actual count of samples retrieved,<br>regardless of whether the max_count is reached.<br><br>Args:<br>    max_count (int): Maximum number of IMU samples to retrieve (default: 100)<br>    <br>Returns:<br>    List of IMUData objects containing accelerometer and gyroscope data<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to get IMU data</div>
-<div class='signature'><code>get_map_data(self, map_ids, fetch_kf, fetch_mp, fetch_mapinfo, kf_fetch_flags, mp_fetch_flags)</code></div>
-<div class='docstring'>Get visual map data including map points and keyframes.<br><br>Args:<br>    map_ids: Optional list/tuple of map IDs to fetch.<br>            - None (default): fetches only the active map<br>            - Empty list []: fetches all maps<br>            - List of IDs: fetches specific maps<br>    fetch_kf: Whether to fetch keyframes (default: True)<br>    fetch_mp: Whether to fetch map points (default: True)<br>    fetch_mapinfo: Whether to fetch map info (default: False)<br>    kf_fetch_flags: Keyframe fetch flags (default: None, uses FETCH_ALL)<br>    mp_fetch_flags: Map point fetch flags (default: None, uses FETCH_ALL)<br><br>Returns:<br>    dict: Dictionary containing 'map_points', 'keyframes', 'loop_closures', and 'map_info'.<br>          Each map point contains: {'position': (x,y,z), 'id': int, 'map_id': int, 'timestamp': float}<br>          Each keyframe contains: {'position': (x,y,z), 'rotation': (qx,qy,qz,qw), 'id': int, 'map_id': int, 'timestamp': float, 'fixed': bool}<br>          Loop closures are tuples: [(from_keyframe_id, to_keyframe_id), ...]<br>          Map info is a dict keyed by map_id containing: {'id': int, 'point_count': int, 'keyframe_count': int, 'connection_count': int}<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If map data is not ready<br>    AuroraSDKError: If failed to get map data</div>
+<div class='signature'><code>peek_imu_data(self, max_count=100)</code></div>
+<div class='docstring'>Peek at cached IMU data from the device.<br><br>This method retrieves IMU data that has been cached by the SDK.<br>It&#x27;s non-blocking and returns immediately with available data.<br>The C++ SDK returns immediately with the actual count of samples retrieved,<br>regardless of whether the max_count is reached.<br><br>Args:<br>    max_count (int): Maximum number of IMU samples to retrieve (default: 100)<br>    <br>Returns:<br>    List of IMUData objects containing accelerometer and gyroscope data<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to get IMU data</div>
+<div class='signature'><code>get_map_data(self, map_ids=None, fetch_kf=True, fetch_mp=True, fetch_mapinfo=False, kf_fetch_flags=None, mp_fetch_flags=None)</code></div>
+<div class='docstring'>Get visual map data including map points and keyframes.<br><br>Args:<br>    map_ids: Optional list/tuple of map IDs to fetch.<br>            - None (default): fetches only the active map<br>            - Empty list []: fetches all maps<br>            - List of IDs: fetches specific maps<br>    fetch_kf: Whether to fetch keyframes (default: True)<br>    fetch_mp: Whether to fetch map points (default: True)<br>    fetch_mapinfo: Whether to fetch map info (default: False)<br>    kf_fetch_flags: Keyframe fetch flags (default: None, uses FETCH_ALL)<br>    mp_fetch_flags: Map point fetch flags (default: None, uses FETCH_ALL)<br><br>Returns:<br>    dict: Dictionary containing &#x27;map_points&#x27;, &#x27;keyframes&#x27;, &#x27;loop_closures&#x27;, and &#x27;map_info&#x27;.<br>          Each map point contains: {&#x27;position&#x27;: (x,y,z), &#x27;id&#x27;: int, &#x27;map_id&#x27;: int, &#x27;timestamp&#x27;: float}<br>          Each keyframe contains: {&#x27;position&#x27;: (x,y,z), &#x27;rotation&#x27;: (qx,qy,qz,qw), &#x27;id&#x27;: int, &#x27;map_id&#x27;: int, &#x27;timestamp&#x27;: float, &#x27;fixed&#x27;: bool}<br>          Loop closures are tuples: [(from_keyframe_id, to_keyframe_id), ...]<br>          Map info is a dict keyed by map_id containing: {&#x27;id&#x27;: int, &#x27;point_count&#x27;: int, &#x27;keyframe_count&#x27;: int, &#x27;connection_count&#x27;: int}<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If map data is not ready<br>    AuroraSDKError: If failed to get map data</div>
 <div class='signature'><code>peek_recent_lidar_scan_raw(self)</code></div>
 <div class='docstring'>Get the most recent LiDAR scan data in raw format.<br><br>Returns:<br>    tuple: (scan_info, scan_points) or None if not available</div>
 <div class='signature'><code>get_global_mapping_info(self)</code></div>
@@ -72,7 +91,7 @@
 <div class='docstring'>Get current mapping flags.<br><br>Returns:<br>    int: Current mapping flags as bitmask<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to retrieve mapping flags</div>
 <div class='signature'><code>get_recent_pose_covariance(self)</code></div>
 <div class='docstring'>Get the latest pose covariance estimate.<br><br>Returns:<br>    tuple: `(covariance, timestamp_ns)` where covariance is a PoseCovariance object</div>
-<div class='signature'><code>start_pose_augmentation(self, mode, config)</code></div>
+<div class='signature'><code>start_pose_augmentation(self, mode, config=None)</code></div>
 <div class='docstring'>Start pose augmentation for high-frequency pose output.<br><br>Args:<br>    mode: Pose augmentation mode enum<br>    config: Optional PoseAugmentationConfig. Defaults to 200Hz, no smoothing.</div>
 <div class='signature'><code>stop_pose_augmentation(self)</code></div>
 <div class='docstring'>Stop pose augmentation.</div>
@@ -84,10 +103,24 @@
 <div class='docstring'>Get the current augmented pose.<br><br>Returns:<br>    tuple: `(position, quaternion, timestamp_ns)`</div>
 <div class='signature'><code>get_imu_info(self)</code></div>
 <div class='docstring'>Get IMU information.<br><br>Returns:<br>    IMUInfo: IMU configuration and capabilities<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to retrieve IMU info</div>
-<div class='signature'><code>get_all_map_info(self, max_count)</code></div>
+<div class='signature'><code>get_all_map_info(self, max_count=32)</code></div>
 <div class='docstring'>Get information about all maps.<br><br>Args:<br>    max_count (int): Maximum number of maps to retrieve (default: 32)<br>    <br>Returns:<br>    list: List of MapDesc objects containing map information<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    AuroraSDKError: If failed to retrieve map info</div>
-<div class='signature'><code>peek_history_pose(self, timestamp_ns, allow_interpolation, max_time_diff_ns)</code></div>
-<div class='docstring'>Peek historical pose at specific timestamp.<br><br>This function retrieves pose data from the device's pose history buffer at the specified<br>timestamp. The timestamp must be a valid sensor timestamp from actual sensor data <br>(e.g., from depth camera frames, IMU data, etc.). Using timestamp_ns=0 or system time<br>will not work reliably.<br><br>Args:<br>    timestamp_ns (int): REQUIRED valid sensor timestamp in nanoseconds. Must be an actual<br>                       timestamp from sensor data (e.g., depth_frame.timestamp_ns).<br>                       Do not use 0 or system time - these will not work.<br>    allow_interpolation (bool): Allow pose interpolation if exact timestamp not found.<br>                              Set to False for exact timestamp matching (default: False)<br>    max_time_diff_ns (int): Maximum time difference in nanoseconds for matching <br>                           (default: 1 second)<br>    <br>Returns:<br>    PoseSE3: Historical pose data containing position and quaternion<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If historical pose data is not ready for the given timestamp<br>    AuroraSDKError: If failed to retrieve historical pose<br>    <br>Example:<br>    # Get a depth frame first to obtain a valid timestamp<br>    depth_frame = sdk.enhanced_imaging.peek_depth_camera_frame(...)<br>    if depth_frame:<br>        # Use the depth frame's timestamp to get corresponding pose<br>        pose = sdk.data_provider.peek_history_pose(<br>            timestamp_ns=depth_frame.timestamp_ns,<br>            allow_interpolation=False<br>        )</div>
+<div class='signature'><code>peek_history_pose(self, timestamp_ns, allow_interpolation=False, max_time_diff_ns=1000000000)</code></div>
+<div class='docstring'>Peek historical pose at specific timestamp.<br><br>This function retrieves pose data from the device&#x27;s pose history buffer at the specified<br>timestamp. The timestamp must be a valid sensor timestamp from actual sensor data <br>(e.g., from depth camera frames, IMU data, etc.). Using timestamp_ns=0 or system time<br>will not work reliably.<br><br>Args:<br>    timestamp_ns (int): REQUIRED valid sensor timestamp in nanoseconds. Must be an actual<br>                       timestamp from sensor data (e.g., depth_frame.timestamp_ns).<br>                       Do not use 0 or system time - these will not work.<br>    allow_interpolation (bool): Allow pose interpolation if exact timestamp not found.<br>                              Set to False for exact timestamp matching (default: False)<br>    max_time_diff_ns (int): Maximum time difference in nanoseconds for matching <br>                           (default: 1 second)<br>    <br>Returns:<br>    PoseSE3: Historical pose data containing position and quaternion<br>    <br>Raises:<br>    ConnectionError: If not connected to a device<br>    DataNotReadyError: If historical pose data is not ready for the given timestamp<br>    AuroraSDKError: If failed to retrieve historical pose<br>    <br>Example:<br>    # Get a depth frame first to obtain a valid timestamp<br>    depth_frame = sdk.enhanced_imaging.peek_depth_camera_frame(...)<br>    if depth_frame:<br>        # Use the depth frame&#x27;s timestamp to get corresponding pose<br>        pose = sdk.data_provider.peek_history_pose(<br>            timestamp_ns=depth_frame.timestamp_ns,<br>            allow_interpolation=False<br>        )</div>
+<div class='signature'><code>get_stereo_depth_calibration(self)</code></div>
+<div class='docstring'>Return rectified disparity dimensions, max disparity and row-major R1/P1/Q matrices.</div>
+<div class='signature'><code>set_pose_update_policy(self, policy)</code></div>
+<div class='docstring'>Select POSE_UPDATE_POLICY_ALWAYS or POSE_UPDATE_POLICY_ON_TRACK_ONLY for this SDK.</div>
+<div class='signature'><code>get_pose_update_policy(self)</code></div>
+<div class='docstring'>Read this SDK session&#x27;s pose update policy.</div>
+<div class='signature'><code>get_camera_fullres_image(self, timestamp_ns=0, allow_nearest_frame=True)</code></div>
+<div class='docstring'>Return a pair of full-resolution ImageFrame objects after subscribing.<br><br>A zero timestamp requests the latest pair. A missing eye returns None.<br>Raises DataNotReadyError when the SDK has no matching frame.</div>
+<div class='signature'><code>get_highres_transform(self)</code></div>
+<div class='docstring'>Return the calibrated preview-to-full-resolution scale, offsets and dimensions.</div>
+<div class='signature'><code>transform_keypoints_to_fullres(self, keypoints, fullres_width, fullres_height)</code></div>
+<div class='docstring'>Map a sequence of preview Keypoint objects to the full image, preserving flags.</div>
+<div class='signature'><code>scale_fullres_image_to_standard(self, image)</code></div>
+<div class='docstring'>Crop and resize an 8-bit full-resolution ImageFrame using the device transform.</div>
         <a href="#" class="back-to-top">↑</a>
     </div>
 </body>

@@ -16,6 +16,9 @@ segmentation, camera calibration, and transform calibration.
 """
 
 import time
+import ctypes
+
+from . import _native, data_types as dt
 from .c_bindings import get_c_bindings
 from .data_types import (
     CameraCalibrationInfo, TransformCalibrationInfo, ImageFrame,
@@ -463,5 +466,97 @@ class EnhancedImaging:
             self._c_bindings.depthcam_set_postfiltering(self._controller.session_handle, enable, flags)
         except Exception as e:
             raise AuroraSDKError(f"Failed to set depth camera post-filtering: {e}")
-    
-    
+
+    def _imaging_provider(self):
+        self._ensure_c_bindings()
+        return self._c_bindings.lib, _native.session(self._controller)
+
+    def is_depth_camera_precision_mode_enabled(self):
+        """Read the device's stereo precision mode."""
+        lib, handle = self._imaging_provider()
+        return bool(lib.slamtec_aurora_sdk_dataprovider_depthcam_is_precision_mode_enabled(handle))
+
+    def get_depth_camera_confidence_threshold(self):
+        """Read the active confidence threshold (0 to 255). Check support separately."""
+        lib, handle = self._imaging_provider()
+        return lib.slamtec_aurora_sdk_dataprovider_depthcam_get_confidence_threshold(handle)
+
+    def is_depth_camera_confidence_map_supported(self):
+        """Check whether the current stereo model provides per-pixel confidence."""
+        lib, handle = self._imaging_provider()
+        return bool(lib.slamtec_aurora_sdk_dataprovider_depthcam_is_confidence_map_supported(handle))
+
+    def is_semantic_segmentation_bounding_box_supported(self):
+        """Check the current model again after switching segmentation models."""
+        lib, handle = self._imaging_provider()
+        return bool(lib.slamtec_aurora_sdk_dataprovider_semantic_segmentation_is_current_model_bounding_box_supported(
+            handle))
+
+    @staticmethod
+    def _frame_buffer(buf):
+        if buf is None:
+            return dt.EnhancedImagingFrameBuffer()
+        return dt.EnhancedImagingFrameBuffer(ctypes.addressof(buf), len(buf))
+
+    def peek_depth_camera_frame_with_confidence(self, frame_type=DEPTHCAM_FRAME_TYPE_DEPTH_MAP):
+        """Read depth or XYZ and an optional uint8 confidence image from the same capture.
+
+        Returns (frame, confidence) as ImageFrame objects. Confidence is None when absent.
+        No available depth frame yields (None, None).
+        """
+        if frame_type not in (DEPTHCAM_FRAME_TYPE_DEPTH_MAP, DEPTHCAM_FRAME_TYPE_POINT3D):
+            raise ValueError("Unknown depth frame type")
+        lib, handle = self._imaging_provider()
+        depth = dt.EnhancedImagingFrameDesc()
+        conf = dt.EnhancedImagingFrameDesc()
+
+        def fetch(buffers):
+            a, b = buffers or (None, None)
+            depth_buf, conf_buf = self._frame_buffer(a), self._frame_buffer(b)
+            code = lib.slamtec_aurora_sdk_dataprovider_depthcam_peek_frame_with_confidence(
+                handle, frame_type, ctypes.byref(depth), ctypes.byref(depth_buf),
+                ctypes.byref(conf), ctypes.byref(conf_buf))
+            return code, (depth.image_desc.data_size, conf.image_desc.data_size)
+
+        try:
+            raw, confidence = _native.read_buffers(fetch, "depthcam_peek_frame_with_confidence")
+        except DataNotReadyError:
+            return None, None
+        if not raw:
+            return None, None
+        factory = (ImageFrame.from_point3d_struct if frame_type == DEPTHCAM_FRAME_TYPE_POINT3D
+                   else ImageFrame.from_depth_camera_struct)
+        frame = factory(depth, raw)
+        if not confidence:
+            return frame, None
+        conf_frame = ImageFrame.from_c_desc(conf.image_desc, confidence)
+        conf_frame.timestamp_ns = conf.timestamp_ns
+        return frame, conf_frame
+
+    def peek_semantic_segmentation_frame_with_bounding_boxes(self):
+        """Read the latest class map and matching boxes in one native snapshot.
+
+        Returns (ImageFrame, boxes) or (None, []). Each box has class_id, confidence,
+        x1, y1, x2 and y2. A frame can legitimately contain no boxes.
+        """
+        lib, handle = self._imaging_provider()
+        desc = dt.EnhancedImagingFrameDesc()
+        info = dt.SemanticSegmentationBoundingBoxInfo()
+
+        def fetch(buffers):
+            buf = self._frame_buffer(buffers[0] if buffers else None)
+            code = lib.slamtec_aurora_sdk_dataprovider_semantic_segmentation_peek_frame_with_bounding_boxes(
+                handle, ctypes.byref(desc), ctypes.byref(buf), ctypes.byref(info))
+            return code, (desc.image_desc.data_size,)
+
+        try:
+            raw, = _native.read_buffers(fetch, "semantic_segmentation_peek_frame_with_bounding_boxes")
+        except DataNotReadyError:
+            return None, []
+        if not raw:
+            return None, []
+        if info.bounding_box_count > len(info.bounding_boxes):
+            raise AuroraSDKError("Invalid semantic bounding box count")
+        frame = ImageFrame.from_c_desc(desc.image_desc, raw)
+        frame.timestamp_ns = desc.timestamp_ns
+        return frame, info.bounding_boxes[:info.bounding_box_count]

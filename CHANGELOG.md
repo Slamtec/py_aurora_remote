@@ -2,6 +2,15 @@
 
 This file tracks notable changes for the `py_aurora_remote` repository.
 
+## 2.2.0
+
+- Updated `cpp_sdk` to the public C++ 2.2.0-rtm snapshot `ff2f91e`. The Python package reports `2.2.0`. Native version queries preserve the bundled libraries' own build strings.
+- Added 51 C bindings for device map storage, POIs, localization recovery, tracking state, pose update policy, full-resolution images, stereo calibration, confidence maps, precision settings and semantic detection boxes.
+- Added `AuroraSDK.persistence_map` and `AuroraSDK.poi`. Existing map uploads now accept keyword-only `pause_during_load` and `resume_pose`.
+- Updated tracking and depth configuration layouts and device capability flags. Upgrade the Python package and native libraries together.
+- Added standalone examples for SDK versions, tracking status, stored maps, POIs, depth confidence and semantic bounding boxes. Updated the English and Chinese guides and API reference.
+- Isolated native libraries during multi-platform wheel builds.
+
 ## 2.1.1
 
 ### Added
